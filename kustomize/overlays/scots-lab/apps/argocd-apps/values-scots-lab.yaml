@@ -410,15 +410,6 @@ argocdApplications:
     appCategory: apps
     syncWave: "3"
     description: Team knowledge base and wiki
-  actual-budget:
-    repoURL: https://github.com/ghubprime/homelab-apps.git
-    disableAutomated: false
-    disable: true
-    name: actual-budget
-    namespace: actual-budget
-    appCategory: apps
-    syncWave: "3"
-    description: Personal finance and budgeting tool
   ntfy:
     repoURL: https://github.com/ghubprime/homelab-apps.git
     disableAutomated: false
