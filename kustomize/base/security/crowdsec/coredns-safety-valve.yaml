@@ -17,3 +17,14 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+    # Selecting CoreDNS with any ingress rule puts it into default-deny for every other port,
+    # so this policy alone made CoreDNS metrics unscrapeable (scrape: connection timed out).
+    # Allow Prometheus - and only Prometheus' namespace - to reach the metrics port.
+    # Found 2026-11-29 when the metrics Service finally landed in kube-system.
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-prometheus-system
+      toPorts:
+        - ports:
+            - port: "9153"
+              protocol: TCP
