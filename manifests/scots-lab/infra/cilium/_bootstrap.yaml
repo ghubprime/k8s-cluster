@@ -1416,8 +1416,6 @@ spec:
   template:
     metadata:
       annotations:
-        container.apparmor.security.beta.kubernetes.io/cilium-agent: unconfined
-        container.apparmor.security.beta.kubernetes.io/clean-cilium-state: unconfined
         kubectl.kubernetes.io/default-container: cilium-agent
       labels:
         app.kubernetes.io/name: cilium-agent
@@ -1761,6 +1759,8 @@ spec:
       priorityClassName: system-node-critical
       restartPolicy: Always
       securityContext:
+        appArmorProfile:
+          type: Unconfined
         seccompProfile:
           type: Unconfined
       serviceAccountName: cilium
@@ -1879,8 +1879,7 @@ spec:
       k8s-app: cilium-envoy
   template:
     metadata:
-      annotations:
-        container.apparmor.security.beta.kubernetes.io/cilium-envoy: unconfined
+      annotations: null
       labels:
         app.kubernetes.io/name: cilium-envoy
         app.kubernetes.io/part-of: cilium
@@ -2001,6 +2000,9 @@ spec:
         kubernetes.io/os: linux
       priorityClassName: system-node-critical
       restartPolicy: Always
+      securityContext:
+        appArmorProfile:
+          type: Unconfined
       serviceAccountName: cilium-envoy
       terminationGracePeriodSeconds: 1
       tolerations:
