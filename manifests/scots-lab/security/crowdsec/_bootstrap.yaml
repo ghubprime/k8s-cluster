@@ -954,6 +954,13 @@ spec:
         protocol: UDP
       - port: "53"
         protocol: TCP
+  - fromEndpoints:
+    - matchLabels:
+        io.kubernetes.pod.namespace: kube-prometheus-system
+    toPorts:
+    - ports:
+      - port: "9153"
+        protocol: TCP
 ---
 apiVersion: v1
 kind: Pod
