@@ -640,6 +640,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                   type: object
                 conditions:
@@ -935,37 +942,6 @@ spec:
                     description: |-
                       BucketNotificationSpec represent the event type of the bucket notification
                       See: https://docs.ceph.com/en/latest/radosgw/s3-notification-compatibility/#event-types
-                    enum:
-                      - s3:ObjectCreated:*
-                      - s3:ObjectCreated:Put
-                      - s3:ObjectCreated:Post
-                      - s3:ObjectCreated:Copy
-                      - s3:ObjectCreated:CompleteMultipartUpload
-                      - s3:ObjectRemoved:*
-                      - s3:ObjectRemoved:Delete
-                      - s3:ObjectRemoved:DeleteMarkerCreated
-                      - s3:ObjectLifecycle:Expiration:Current
-                      - s3:ObjectLifecycle:Expiration:NonCurrent
-                      - s3:ObjectLifecycle:Expiration:DeleteMarker
-                      - s3:ObjectLifecycle:Expiration:AbortMultipartUpload
-                      - s3:ObjectLifecycle:Transition:Current
-                      - s3:ObjectLifecycle:Transition:NonCurrent
-                      - s3:LifecycleExpiration:*
-                      - s3:LifecycleExpiration:Delete
-                      - s3:LifecycleExpiration:DeleteMarkerCreated
-                      - s3:LifecycleTransition
-                      - s3:ObjectSynced:*
-                      - s3:ObjectSynced:Create
-                      - s3:ObjectSynced:Delete
-                      - s3:ObjectSynced:DeletionMarkerCreated
-                      - s3:Replication:*
-                      - s3:Replication:Create
-                      - s3:Replication:Delete
-                      - s3:Replication:DeletionMarkerCreated
-                      - s3:ObjectRestore:*
-                      - s3:ObjectRestore:Post
-                      - s3:ObjectRestore:Completed
-                      - s3:ObjectRestore:Delete
                     type: string
                   type: array
                 filter:
@@ -1395,7 +1371,7 @@ spec:
                             this new value (generation values are not necessarily incremental, though that is the
                             intended use case). If this is set to less than or equal to the current key generation, keys
                             are not rotated.
-                          format: int32
+                          format: int64
                           maximum: 4294967295
                           minimum: 0
                           type: integer
@@ -1411,7 +1387,24 @@ spec:
                             - Disabled
                             - KeyGeneration
                           type: string
+                        keyType:
+                          description: |-
+                            KeyType specifies the desired CephX key cipher type.
+                            If unspecified, Ceph's default will be used.
+                            If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+                            initiate key rotation.
+                            If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+                            initiate key rotation.
+                          enum:
+                            - aes
+                            - aes256k
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
+                      x-kubernetes-validations:
+                        - message: keyGeneration cannot be removed once set
+                          rule: '!has(oldSelf.keyGeneration) || has(self.keyGeneration)'
                   type: object
               required:
                 - caps
@@ -1439,6 +1432,13 @@ spec:
                         Generation `0` indicates that keys existed prior to the implementation of key tracking.
                       format: int32
                       type: integer
+                    keyType:
+                      description: |-
+                        KeyType identifies the CephX key type for the current generation's keys, if known.
+                        If unknown, the value will be empty.
+                      maxLength: 7
+                      minLength: 3
+                      type: string
                   type: object
                 info:
                   additionalProperties:
@@ -1753,7 +1753,7 @@ spec:
                     pgHealthyRegex:
                       description: |-
                         PgHealthyRegex is the regular expression that is used to determine which PG states should be considered healthy.
-                        The default is `^(active\+clean|active\+clean\+scrubbing|active\+clean\+scrubbing\+deep)$`
+                        The default is `^active(\+(clean|deep|scrubbing|snaptrim|snaptrim_wait))+$`
                       type: string
                   type: object
                 external:
@@ -1960,6 +1960,26 @@ spec:
                         type: object
                       description: LivenessProbe allows changing the livenessProbe configuration for a given daemon
                       type: object
+                    muteHealthWarning:
+                      additionalProperties:
+                        description: MuteHealthWarningSpec configures muting of a Ceph health warning.
+                        properties:
+                          policy:
+                            description: Policy controls whether to mute or unmute a Ceph health warning.
+                            enum:
+                              - mute
+                              - unmute
+                            type: string
+                        required:
+                          - policy
+                        type: object
+                      description: MuteHealthWarning configures muting of Ceph health warnings.
+                      maxProperties: 10
+                      minProperties: 0
+                      type: object
+                      x-kubernetes-validations:
+                        - message: keys must be valid Ceph health check codes
+                          rule: self.all(k, k.matches('^[A-Z]+(_[A-Z]+)+$'))
                     startupProbe:
                       additionalProperties:
                         description: ProbeSpec is a wrapper around Probe so it can be enabled or disabled for a Ceph daemon
@@ -2929,6 +2949,12 @@ spec:
                           description: Only performance counters greater than or equal to this option are fetched
                           format: int64
                           type: integer
+                        port:
+                          description: Port is the listening port of the ceph-exporter process. Defaults to 9926.
+                          format: int32
+                          maximum: 65535
+                          minimum: 1
+                          type: integer
                         statsPeriodSeconds:
                           default: 5
                           description: Time to wait before sending requests again to exporter server (seconds)
@@ -3766,6 +3792,27 @@ spec:
                     cephx:
                       description: 'CephX configures CephX key settings. More: https://docs.ceph.com/en/latest/dev/cephx/'
                       properties:
+                        allowedCiphers:
+                          description: |-
+                            AllowedCiphers is an advanced configuration that can disrupt cluster availability!
+                            Review Rook documentation carefully before setting this in a production cluster!
+
+                            AllowedCiphers sets the Ceph config `auth_allowed_ciphers` to the list given.
+                            If the list is empty, Rook will enable support for all ciphers.
+                          items:
+                            description: |-
+                              A CephX key type represents a cipher type for CephX keys.
+                              Supported values: aes, aes256k.
+                            enum:
+                              - aes
+                              - aes256k
+                            maxLength: 7
+                            minLength: 3
+                            type: string
+                          maxItems: 2
+                          minItems: 1
+                          type: array
+                          x-kubernetes-list-type: set
                         csi:
                           description: |-
                             CSI configures CephX key rotation settings for the Ceph-CSI daemons in the current Kubernetes cluster.
@@ -3791,7 +3838,7 @@ spec:
                                 this new value (generation values are not necessarily incremental, though that is the
                                 intended use case). If this is set to less than or equal to the current key generation, keys
                                 are not rotated.
-                              format: int32
+                              format: int64
                               maximum: 4294967295
                               minimum: 0
                               type: integer
@@ -3807,7 +3854,24 @@ spec:
                                 - Disabled
                                 - KeyGeneration
                               type: string
+                            keyType:
+                              description: |-
+                                KeyType specifies the desired CephX key cipher type.
+                                If unspecified, Ceph's default will be used.
+                                If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+                                initiate key rotation.
+                                If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+                                initiate key rotation.
+                              enum:
+                                - aes
+                                - aes256k
+                              maxLength: 7
+                              minLength: 3
+                              type: string
                           type: object
+                          x-kubernetes-validations:
+                            - message: keyGeneration cannot be removed once set
+                              rule: '!has(oldSelf.keyGeneration) || has(self.keyGeneration)'
                         daemon:
                           description: |-
                             Daemon configures CephX key settings for local Ceph daemons managed by Rook and part of the
@@ -3821,7 +3885,7 @@ spec:
                                 this new value (generation values are not necessarily incremental, though that is the
                                 intended use case). If this is set to less than or equal to the current key generation, keys
                                 are not rotated.
-                              format: int32
+                              format: int64
                               maximum: 4294967295
                               minimum: 0
                               type: integer
@@ -3837,7 +3901,24 @@ spec:
                                 - Disabled
                                 - KeyGeneration
                               type: string
+                            keyType:
+                              description: |-
+                                KeyType specifies the desired CephX key cipher type.
+                                If unspecified, Ceph's default will be used.
+                                If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+                                initiate key rotation.
+                                If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+                                initiate key rotation.
+                              enum:
+                                - aes
+                                - aes256k
+                              maxLength: 7
+                              minLength: 3
+                              type: string
                           type: object
+                          x-kubernetes-validations:
+                            - message: keyGeneration cannot be removed once set
+                              rule: '!has(oldSelf.keyGeneration) || has(self.keyGeneration)'
                         rbdMirrorPeer:
                           description: |-
                             RBDMirrorPeer configures CephX key settings of the `rbd-mirror-peer` user that is used for creating
@@ -3853,7 +3934,7 @@ spec:
                                 this new value (generation values are not necessarily incremental, though that is the
                                 intended use case). If this is set to less than or equal to the current key generation, keys
                                 are not rotated.
-                              format: int32
+                              format: int64
                               maximum: 4294967295
                               minimum: 0
                               type: integer
@@ -3869,7 +3950,24 @@ spec:
                                 - Disabled
                                 - KeyGeneration
                               type: string
+                            keyType:
+                              description: |-
+                                KeyType specifies the desired CephX key cipher type.
+                                If unspecified, Ceph's default will be used.
+                                If KeyRotationPolicy is Disabled or unspecified (default), modifying this value will never
+                                initiate key rotation.
+                                If KeyRotationPolicy is set to an enabled value (any other value), modifying this may
+                                initiate key rotation.
+                              enum:
+                                - aes
+                                - aes256k
+                              maxLength: 7
+                              minLength: 3
+                              type: string
                           type: object
+                          x-kubernetes-validations:
+                            - message: keyGeneration cannot be removed once set
+                              rule: '!has(oldSelf.keyGeneration) || has(self.keyGeneration)'
                       type: object
                     keyRotation:
                       description: KeyRotation defines options for rotation of OSD disk encryption keys.
@@ -6039,6 +6137,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                     cephExporter:
                       description: Ceph Exporter represents the cephx key rotation status of the ceph exporter daemon
@@ -6061,6 +6166,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                     crashCollector:
                       description: Crash Collector represents the cephx key rotation status of the crash collector daemon
@@ -6083,6 +6195,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                     csi:
                       description: CSI shows the CephX key status for Ceph-CSI components.
@@ -6105,6 +6224,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                         priorKeyCount:
                           description: PriorKeyCount reports the number of prior-generation CephX keys that remain active for the related component
                           type: integer
@@ -6130,6 +6256,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                     mon:
                       description: Mon represents the CephX key status of the Monitor daemons
@@ -6152,6 +6285,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                     osd:
                       description: OSD shows the CephX key status of of OSDs
@@ -6174,6 +6314,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                     rbdMirrorPeer:
                       description: RBDMirrorPeer represents the cephx key rotation status of the `rbd-mirror-peer` user
@@ -6196,6 +6343,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                   type: object
                 conditions:
@@ -7578,6 +7732,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                   type: object
                 conditions:
@@ -9080,6 +9241,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                   type: object
                 conditions:
@@ -9336,6 +9504,16 @@ spec:
                   type: string
                   x-kubernetes-validations:
                     - message: ClusterID is immutable
+                      rule: self == oldSelf
+                csiMetadataRadosNamespace:
+                  description: |-
+                    The RADOS namespace ceph-csi uses for additional metadata it stores in the metadata pool of the CephFS.
+                    If not specified the default of the ceph-csi driver is used.
+                  maxLength: 1024
+                  minLength: 1
+                  type: string
+                  x-kubernetes-validations:
+                    - message: CSIMetadataRadosNamespace is immutable
                       rule: self == oldSelf
                 dataPoolName:
                   description: The data pool name for the Ceph Filesystem subvolume group layout, if the default CephFS pool is not desired.
@@ -11505,6 +11683,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                   type: object
                 conditions:
@@ -12420,6 +12605,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                   type: object
                 conditions:
@@ -13947,6 +14139,11 @@ spec:
                             nullable
                             optional
                           type: object
+                        labels:
+                          additionalProperties:
+                            type: string
+                          description: The labels-related configuration to add/set on each rgw service.
+                          type: object
                       type: object
                     sslCertificateRef:
                       description: The name of the secret that stores the ssl certificate for secure rgw connections
@@ -14630,9 +14827,12 @@ spec:
                             description: |-
                               The data pool used to store ObjectStore data that cannot use erasure coding (ex: multi-part uploads).
                               If dataPoolName is not erasure coded, then there is no need for dataNonECPoolName.
+                              WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
                             type: string
                           dataPoolName:
-                            description: The data pool used to store ObjectStore objects data.
+                            description: |-
+                              The data pool used to store ObjectStore objects data.
+                              WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
                             minLength: 1
                             type: string
                           default:
@@ -14641,7 +14841,9 @@ spec:
                               Default is false.
                             type: boolean
                           metadataPoolName:
-                            description: The metadata pool used to store ObjectStore bucket index.
+                            description: |-
+                              The metadata pool used to store ObjectStore bucket index.
+                              WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
                             minLength: 1
                             type: string
                           name:
@@ -14657,7 +14859,9 @@ spec:
                             items:
                               properties:
                                 dataPoolName:
-                                  description: DataPoolName is the data pool used to store ObjectStore objects data.
+                                  description: |-
+                                    DataPoolName is the data pool used to store ObjectStore objects data.
+                                    WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
                                   minLength: 1
                                   type: string
                                 name:
@@ -14674,6 +14878,7 @@ spec:
                                 - dataPoolName
                                 - name
                               type: object
+                            maxItems: 10
                             type: array
                         required:
                           - dataPoolName
@@ -14725,6 +14930,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                   type: object
                 conditions:
@@ -15710,9 +15922,12 @@ spec:
                             description: |-
                               The data pool used to store ObjectStore data that cannot use erasure coding (ex: multi-part uploads).
                               If dataPoolName is not erasure coded, then there is no need for dataNonECPoolName.
+                              WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
                             type: string
                           dataPoolName:
-                            description: The data pool used to store ObjectStore objects data.
+                            description: |-
+                              The data pool used to store ObjectStore objects data.
+                              WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
                             minLength: 1
                             type: string
                           default:
@@ -15721,7 +15936,9 @@ spec:
                               Default is false.
                             type: boolean
                           metadataPoolName:
-                            description: The metadata pool used to store ObjectStore bucket index.
+                            description: |-
+                              The metadata pool used to store ObjectStore bucket index.
+                              WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
                             minLength: 1
                             type: string
                           name:
@@ -15737,7 +15954,9 @@ spec:
                             items:
                               properties:
                                 dataPoolName:
-                                  description: DataPoolName is the data pool used to store ObjectStore objects data.
+                                  description: |-
+                                    DataPoolName is the data pool used to store ObjectStore objects data.
+                                    WARNING: Do not change this field after creation. Pool names are used in RADOS namespaces and renaming leads to data loss.
                                   minLength: 1
                                   type: string
                                 name:
@@ -15754,6 +15973,7 @@ spec:
                                 - dataPoolName
                                 - name
                               type: object
+                            maxItems: 10
                             type: array
                         required:
                           - dataPoolName
@@ -16495,6 +16715,13 @@ spec:
                             Generation `0` indicates that keys existed prior to the implementation of key tracking.
                           format: int32
                           type: integer
+                        keyType:
+                          description: |-
+                            KeyType identifies the CephX key type for the current generation's keys, if known.
+                            If unknown, the value will be empty.
+                          maxLength: 7
+                          minLength: 3
+                          type: string
                       type: object
                   type: object
                 conditions:
