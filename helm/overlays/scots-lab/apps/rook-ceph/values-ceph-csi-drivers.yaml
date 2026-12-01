@@ -1,0 +1,115 @@
+# ceph-csi-drivers chart values - the CSI drivers Rook deployed itself up to 1.19.
+#
+# From Rook 1.20 the operator no longer writes the Driver / OperatorConfig CRs; this chart does,
+# rendered in the SAME kustomization (same ArgoCD app) as the rook-ceph operator chart so the
+# operator's removal of the old CSI ServiceAccounts and the creation of the new ones land in one
+# sync (Rook upgrade guide, v1.20). Base: rook/rook deploy/charts/ceph-csi-drivers/values.yaml
+# @v1.20.10. Overrides reproduce what ran live under Rook 1.19.12 (captured 2026-12-01):
+#   - driver names MUST stay rook-ceph.{rbd,cephfs}.csi.ceph.com - every PV and the CSIDriver
+#     objects are bound to them.
+#   - snapshotPolicy: chart default "none" REMOVES the csi-snapshotter sidecar, which would break
+#     every Velero CSI snapshot. Live: rbd = operator default (volumeSnapshot), cephfs =
+#     volumeGroupSnapshot.
+#   - grpcTimeout 150 (live --timeout=150s; chart pins 30).
+#   - log rotation off (chart default switches to file logs + logrotate, 10G x 7 on the eMMC).
+#   - ctrlplugin: 2 replicas, NOT hostNetwork (live; the chart forces 1 replica).
+#   - resources: carried over from the operator chart's removed csi.*Resource values.
+#   - nfs / nvmeof: not used, disabled (chart enables nvmeof by default).
+#   - cephConnections / clientProfiles left empty: Rook still owns those objects.
+operatorConfig:
+  namespace: rook-ceph
+  driverSpecDefaults:
+    log:
+      rotation:
+        enabled: false
+    imageSet:
+      name: rook-csi-operator-image-set-configmap
+    nodePlugin:
+      priorityClassName: system-node-critical
+    controllerPlugin:
+      priorityClassName: system-cluster-critical
+
+cephConnections: []
+clientProfiles: []
+
+drivers:
+  rbd:
+    enabled: true
+    name: rook-ceph.rbd.csi.ceph.com
+    snapshotPolicy: volumeSnapshot
+    grpcTimeout: 150
+    log:
+      rotation:
+        enabled: false
+    nodePlugin:
+      priorityClassName: system-node-critical
+      resources:
+        registrar:
+          requests: {cpu: 15m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        plugin:
+          requests: {cpu: 50m, memory: 256Mi}
+          limits: {memory: 1Gi}
+    controllerPlugin:
+      priorityClassName: system-cluster-critical
+      hostNetwork: false
+      replicas: 2
+      resources:
+        provisioner:
+          requests: {cpu: 25m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        resizer:
+          requests: {cpu: 25m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        attacher:
+          requests: {cpu: 25m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        snapshotter:
+          requests: {cpu: 25m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        plugin:
+          requests: {memory: 256Mi}
+          limits: {memory: 1Gi}
+  cephfs:
+    enabled: true
+    name: rook-ceph.cephfs.csi.ceph.com
+    snapshotPolicy: volumeGroupSnapshot
+    grpcTimeout: 150
+    log:
+      rotation:
+        enabled: false
+    nodePlugin:
+      priorityClassName: system-node-critical
+      resources:
+        registrar:
+          requests: {cpu: 15m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        plugin:
+          requests: {cpu: 50m, memory: 256Mi}
+          limits: {memory: 1Gi}
+    controllerPlugin:
+      priorityClassName: system-cluster-critical
+      hostNetwork: false
+      replicas: 2
+      resources:
+        provisioner:
+          requests: {cpu: 25m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        resizer:
+          requests: {cpu: 25m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        attacher:
+          requests: {cpu: 25m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        snapshotter:
+          requests: {cpu: 25m, memory: 64Mi}
+          limits: {memory: 256Mi}
+        plugin:
+          requests: {cpu: 50m, memory: 256Mi}
+          limits: {memory: 1Gi}
+  nfs:
+    enabled: false
+    name: rook-ceph.nfs.csi.ceph.com
+  nvmeof:
+    enabled: false
+    name: rook-ceph.nvmeof.csi.ceph.com
