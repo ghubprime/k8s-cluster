@@ -75,7 +75,10 @@ bpf:
   masquerade: true
   vlanBypass:
     - 0
-  hostLegacyRouting: true
+  # false = eBPF host routing. Cilium >= 1.20 refuses netkit with legacy host routing
+  # ("netkit devices cannot be used with --enable-host-legacy-routing=true"). Switched on
+  # 1.19.11 first (2026-12-01) so the datapath change was proven separately from the bump.
+  hostLegacyRouting: false
 envoyConfig:
   enabled: true
 # gatewayAPI:
