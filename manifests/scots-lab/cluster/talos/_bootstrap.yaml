@@ -7,7 +7,7 @@ metadata:
 ---
 apiVersion: v1
 data:
-  clusterConfigHash: c40b3e01346221284ebecd454b9e87bc9eb973fe
+  clusterConfigHash: 1aa1ccfd3732148ba7c208266f01ce7fde41f992
 kind: ConfigMap
 metadata:
   name: cluster-config-hash
