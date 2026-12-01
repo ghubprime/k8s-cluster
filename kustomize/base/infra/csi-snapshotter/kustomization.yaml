@@ -1,5 +1,10 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - https://github.com/kubernetes-csi/external-snapshotter/client/config/crd?ref=v8.5.0
-  - https://github.com/kubernetes-csi/external-snapshotter/deploy/kubernetes/snapshot-controller?ref=v8.5.0
+  - https://github.com/kubernetes-csi/external-snapshotter/client/config/crd?ref=v8.7.1
+  - https://github.com/kubernetes-csi/external-snapshotter/deploy/kubernetes/snapshot-controller?ref=v8.7.1
+# Upstream's deploy manifests lag one release behind their ref (?ref=v8.5.0 deployed image
+# v8.4.0; ?ref=v8.7.1 deploys v8.6.0), so pin the controller image to the ref explicitly.
+images:
+  - name: registry.k8s.io/sig-storage/snapshot-controller
+    newTag: v8.7.1
