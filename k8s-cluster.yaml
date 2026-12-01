@@ -1,7 +1,7 @@
 kind: Cluster
 name: k8s-scots-lab
 kubernetes:
-  version: v1.36.1
+  version: v1.36.7
 talos:
   version: v1.14.7
 features:
