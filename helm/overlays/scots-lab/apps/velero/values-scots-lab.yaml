@@ -141,6 +141,13 @@ schedules:
       # down, and was the thing racing with cluster-backup above. Rescheduling alone would
       # have hidden the race; this removes the redundant work that caused it.
       snapshotVolumes: false
+      # Skip emptyDir volumes (policy ConfigMap in extraObjects below). Talos 1.14 gave the
+      # control-plane static pods tmp/run emptyDirs that fs-backup cannot resolve (mirror pod UID
+      # != on-disk UID): 18 errors, PartiallyFailed, from 2026-12-01. Every emptyDir here was
+      # cache/tmp/plugin copies (51 volumes, ~335 MiB per deep run, nothing durable).
+      resourcePolicy:
+        kind: configmap
+        name: velero-volume-policy
 
   # Tier 2b: Nightly filesystem backup of the IRREPLACEABLE data only.
   #
@@ -173,3 +180,24 @@ schedules:
         - nextcloud    # files, contacts, calendars
       defaultVolumesToFsBackup: true
       snapshotVolumes: true
+      resourcePolicy:   # emptyDir skip - see deep-cluster-backup
+        kind: configmap
+        name: velero-volume-policy
+
+# Velero volume policy referenced by the fs-backup schedules (resourcePolicy above).
+# Format: https://velero.io/docs/v1.13/resource-filtering/#resource-policies
+extraObjects:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: velero-volume-policy
+      namespace: velero
+    data:
+      policy.yaml: |
+        version: v1
+        volumePolicies:
+          - conditions:
+              volumeTypes:
+                - emptyDir
+            action:
+              type: skip
