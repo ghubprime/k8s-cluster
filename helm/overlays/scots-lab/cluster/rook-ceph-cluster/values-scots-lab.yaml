@@ -38,16 +38,6 @@ cephClusterSpec:
         policy: mute
       AUTH_INSECURE_KEYS_CREATABLE:
         policy: mute
-  # TEMPORARY - remove in the commit AFTER Ceph is confirmed on v20.2.5 (Stage 6).
-  # Chart v1.19.12 defaults the rook mgr module to disabled (Rook: "not recommended"). With no
-  # orchestrator backend, `orch get-security-config` returns plain text; Ceph 20.2.0's prometheus
-  # module then crashes in its own error handler (log.exception() with a stray argument ->
-  # "TypeError: not all arguments converted"), which kills Ceph metrics + alerts and holds the
-  # cluster at HEALTH_ERR. Fixed upstream in v20.2.5 (prometheus/module.py configure()).
-  mgr:
-    modules:
-      - name: rook
-        enabled: true
   # Re-enabled after nuclear reset stabilization. Only set to true during emergency recovery.
   skipUpgradeChecks: false
   # Enable PodDisruptionBudgets for MON, OSD, RGW, MDS daemons.
