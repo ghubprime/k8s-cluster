@@ -25,7 +25,9 @@ spec:
           restartPolicy: Never
           containers:
             - name: dashboard-fix
-              image: quay.io/ceph/ceph:v20.2.0
+              # Keep in step with cephImage.tag in the rook-ceph-cluster values: a completed Job
+              # pod pins its image, so a stale tag here keeps a ~2 GB Ceph image on the eMMC.
+              image: quay.io/ceph/ceph:v20.2.5-20261028
               command:
                 - /bin/bash
                 - -c
