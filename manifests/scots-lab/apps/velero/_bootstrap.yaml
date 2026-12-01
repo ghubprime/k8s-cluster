@@ -3220,6 +3220,21 @@ subjects:
   namespace: velero
 ---
 apiVersion: v1
+data:
+  policy.yaml: |
+    version: v1
+    volumePolicies:
+      - conditions:
+          volumeTypes:
+            - emptyDir
+        action:
+          type: skip
+kind: ConfigMap
+metadata:
+  name: velero-volume-policy
+  namespace: velero
+---
+apiVersion: v1
 kind: Service
 metadata:
   labels:
@@ -3524,6 +3539,9 @@ spec:
     - photoprism
     - paperless
     - nextcloud
+    resourcePolicy:
+      kind: configmap
+      name: velero-volume-policy
     snapshotVolumes: true
     ttl: 2160h
 ---
@@ -3547,6 +3565,9 @@ spec:
     - rook-ceph
     includedNamespaces:
     - '*'
+    resourcePolicy:
+      kind: configmap
+      name: velero-volume-policy
     snapshotVolumes: false
     ttl: 2160h
 ---
