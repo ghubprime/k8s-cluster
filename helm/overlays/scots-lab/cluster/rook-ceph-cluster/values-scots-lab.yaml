@@ -1,7 +1,12 @@
 # Rook Ceph Cluster values for monitoring
 cephImage:
-  tag: v20.2.0
-  allowUnsupported: true
+  # Build-date tag, as Rook's ceph-upgrade guide recommends. 20.2.5 carries the CVE-2025-30156
+  # fixes (20.2.4) and the prometheus-module error-handler fix the rook mgr module override
+  # below works around.
+  tag: v20.2.5-20261028
+  # false: Tentacle is a supported release for Rook 1.21; true only let an unsupported future
+  # major (v21) slip in unnoticed.
+  allowUnsupported: false
 
 monitoring:
   enabled: true
@@ -9,7 +14,31 @@ monitoring:
   # metricsDisabled is false by default when enabled is true
 
 cephClusterSpec:
-  # TEMPORARY - remove in the same commit that moves Ceph to v20.2.5 (Stage 6).
+  # CVE-2025-30156: rotate the core daemon keys (mon, mgr, osd, mds, rgw, Rook admin) to AES256K,
+  # in the same change as the Ceph image, per Rook's quick resolution guide
+  # (cephx-key-rotation.md @v1.21.3). Bump keyGeneration again to request a future rotation.
+  # CSI keys stay AES (security.cephx.csi.keyType chart default): AES256K needs kernel >= 7.0,
+  # these nodes run 6.18 - older client keys still get AES256K service tickets, which is what
+  # closes the CVE.
+  security:
+    cephx:
+      daemon:
+        keyRotationPolicy: KeyGeneration
+        keyGeneration: 2
+  # Legacy-AES WARNINGS Rook documents as expected while client keys stay AES (CSI cannot move
+  # until kernel 7.0). Muted so HEALTH_WARN keeps meaning something. Unmute after CSI keys move.
+  # The two CVE *errors* (AUTH_INSECURE_SERVICE_KEY_TYPE / _TICKETS) are deliberately NOT muted.
+  healthCheck:
+    muteHealthWarning:
+      AUTH_INSECURE_ROTATING_SERVICE_KEY_TYPE:
+        policy: mute
+      AUTH_INSECURE_CLIENT_KEY_TYPE:
+        policy: mute
+      AUTH_INSECURE_KEYS_ALLOWED:
+        policy: mute
+      AUTH_INSECURE_KEYS_CREATABLE:
+        policy: mute
+  # TEMPORARY - remove in the commit AFTER Ceph is confirmed on v20.2.5 (Stage 6).
   # Chart v1.19.12 defaults the rook mgr module to disabled (Rook: "not recommended"). With no
   # orchestrator backend, `orch get-security-config` returns plain text; Ceph 20.2.0's prometheus
   # module then crashes in its own error handler (log.exception() with a stray argument ->
