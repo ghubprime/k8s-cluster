@@ -452,7 +452,7 @@ spec:
     allowMultiplePerNode: false
     count: 2
     modules:
-    - enabled: true
+    - enabled: false
       name: rook
   mon:
     allowMultiplePerNode: false

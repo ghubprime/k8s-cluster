@@ -37543,7 +37543,7 @@ spec:
                 secretKeyRef:
                   key: ceph-username
                   name: rook-ceph-mon
-            image: quay.io/ceph/ceph:v20.2.0
+            image: quay.io/ceph/ceph:v20.2.5-20261028
             name: dashboard-fix
             resources:
               limits:
