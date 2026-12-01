@@ -52,6 +52,12 @@ cephClusterSpec:
     connections:
       encryption:
         enabled: false
+      # Pinned false (chart default became true in Rook 1.21). With msgr2 required, Rook 1.21.2+
+      # starts OSD/MGR/MDS with --ms-bind-msgr1=false once every mon is v2-only, which happens
+      # after mon failovers. Kernel krbd/CephFS clients still mapped over msgr1 then fail ("no
+      # match of type 1 in addrvec", rook#18522) - a delayed outage on a cluster where node
+      # reboots are routine. Switch to true as its own change: mon failover + remount every PVC.
+      requireMsgr2: false
     selectors:
       public: "192.168.8.0/24"
       cluster: "10.10.0.0/24"
