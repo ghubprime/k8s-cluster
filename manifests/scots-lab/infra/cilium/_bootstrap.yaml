@@ -728,7 +728,7 @@ data:
   enable-health-check-nodeport: "true"
   enable-health-checking: "true"
   enable-host-firewall: "false"
-  enable-host-legacy-routing: "true"
+  enable-host-legacy-routing: "false"
   enable-hubble: "true"
   enable-ipv4: "true"
   enable-ipv4-big-tcp: "false"
