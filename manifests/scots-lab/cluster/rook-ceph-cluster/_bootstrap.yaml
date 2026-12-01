@@ -318,7 +318,7 @@ spec:
             secretKeyRef:
               key: ceph-username
               name: rook-ceph-mon
-        image: quay.io/ceph/ceph:v20.2.0
+        image: quay.io/ceph/ceph:v20.2.5-20261028
         imagePullPolicy: IfNotPresent
         name: rook-ceph-tools
         resources:
@@ -396,8 +396,8 @@ spec:
       omni-kube-service-exposer.sidero.dev/port: "7001"
       omni-kube-service-exposer.sidero.dev/prefix: cephdash
   cephVersion:
-    allowUnsupported: true
-    image: quay.io/ceph/ceph:v20.2.0
+    allowUnsupported: false
+    image: quay.io/ceph/ceph:v20.2.5-20261028
   cleanupPolicy:
     allowUninstallWithVolumes: false
     confirmation: ""
@@ -435,6 +435,15 @@ spec:
         disabled: false
       osd:
         disabled: false
+    muteHealthWarning:
+      AUTH_INSECURE_CLIENT_KEY_TYPE:
+        policy: mute
+      AUTH_INSECURE_KEYS_ALLOWED:
+        policy: mute
+      AUTH_INSECURE_KEYS_CREATABLE:
+        policy: mute
+      AUTH_INSECURE_ROTATING_SERVICE_KEY_TYPE:
+        policy: mute
   logCollector:
     enabled: true
     maxLogSize: 500M
@@ -535,6 +544,9 @@ spec:
     cephx:
       csi:
         keyType: aes
+      daemon:
+        keyGeneration: 2
+        keyRotationPolicy: KeyGeneration
   skipUpgradeChecks: false
   storage:
     config:
