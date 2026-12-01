@@ -35,6 +35,15 @@ cgroup:
   autoMount:
     enabled: false
   hostRoot: /sys/fs/cgroup
+# REQUIRED - do not remove. Cilium's device auto-detection skips bridge devices by design
+# ("bridge-like device, use --devices to override"), and br-ext holds every node IP. Without
+# this list the agent dies with "unable to determine direct routing device" (RULES.md #4).
+# br-ext carries Kubernetes + Ceph public traffic; enp1s0 is the Ceph replication NIC.
+# History: added 2026-05-20 (af6d2b29), stripped 2026-05-28 (9b2e4dd8) but survived as an
+# orphaned live ConfigMap key until the 1.20.5 render blanked it on 2026-12-01 (agent outage).
+devices:
+  - br-ext
+  - enp1s0
 k8sServiceHost: localhost
 k8sServicePort: 7445
 cni:
