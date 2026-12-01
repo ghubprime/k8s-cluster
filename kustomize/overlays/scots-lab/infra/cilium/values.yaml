@@ -5,9 +5,14 @@ cluster:
 ipam:
   mode: kubernetes
 kubeProxyReplacement: true
-nodePort:
-  enabled: true
+# nodePort.enabled removed 2026-12-01: not a chart value since 1.19 (KPR implies NodePort).
 l7Proxy: true
+# Chart default is maxUnavailable: 2, i.e. two of three agents down at once during any
+# rollout. One at a time keeps two nodes' datapath + L2 announcements fully managed.
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxUnavailable: 1
 securityContext:
   capabilities:
     ciliumAgent:
@@ -88,6 +93,10 @@ hubble:
 certgen:
   generateCA: true
 envoy:
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
   securityContext:
     capabilities:
       keepCapNetBindService: true

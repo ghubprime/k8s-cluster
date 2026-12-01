@@ -1,14 +1,14 @@
 {{- $readSecretsOnlyFromSecretsNamespace := eq (include "readSecretsOnlyFromSecretsNamespace" .) "true" -}}
 
-{{- if and .Values.preflight.enabled .Values.rbac.create }}
+{{- if and .Values.agent (not .Values.preflight.enabled) .Values.rbac.create }}
 {{- /*
-Keep file in sync with cilium-agent/clusterrole.yaml
+Keep file in sync with cilium-preflight/clusterrole.yaml
 */ -}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: cilium-pre-flight
-  {{- with .Values.preflight.annotations }}
+  name: cilium
+  {{- with .Values.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
@@ -42,7 +42,7 @@ rules:
   - pods
   - endpoints
   - nodes
-{{- if $readSecretsOnlyFromSecretsNamespace }}
+{{- if not $readSecretsOnlyFromSecretsNamespace }}
   - secrets
 {{- end }}
   verbs:
@@ -94,6 +94,7 @@ rules:
   - cilium.io
   resources:
   - ciliumloadbalancerippools
+  - ciliumbgppeeringpolicies
   - ciliumbgpnodeconfigs
   - ciliumbgpadvertisements
   - ciliumbgppeerconfigs
