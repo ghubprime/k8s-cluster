@@ -6,8 +6,8 @@ metadata:
     app.kubernetes.io/instance: kgateway
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kgateway
-    app.kubernetes.io/version: v2.4.8
-    helm.sh/chart: kgateway-v2.4.8
+    app.kubernetes.io/version: v2.5.2
+    helm.sh/chart: kgateway-v2.5.2
     kgateway: kgateway
   name: kgateway
   namespace: kgateway-system
@@ -134,7 +134,6 @@ rules:
   - directresponses
   - gatewayextensions
   - gatewayparameters
-  - httplistenerpolicies
   - listenerpolicies
   - trafficpolicies
   verbs:
@@ -149,7 +148,6 @@ rules:
   - directresponses/status
   - gatewayextensions/status
   - gatewayparameters/status
-  - httplistenerpolicies/status
   - listenerpolicies/status
   - trafficpolicies/status
   verbs:
@@ -263,8 +261,8 @@ metadata:
     app.kubernetes.io/instance: kgateway
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kgateway
-    app.kubernetes.io/version: v2.4.8
-    helm.sh/chart: kgateway-v2.4.8
+    app.kubernetes.io/version: v2.5.2
+    helm.sh/chart: kgateway-v2.5.2
     kgateway: kgateway
   name: kgateway
   namespace: kgateway-system
@@ -296,8 +294,8 @@ metadata:
     app.kubernetes.io/instance: kgateway
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: kgateway
-    app.kubernetes.io/version: v2.4.8
-    helm.sh/chart: kgateway-v2.4.8
+    app.kubernetes.io/version: v2.5.2
+    helm.sh/chart: kgateway-v2.5.2
     kgateway: kgateway
   name: kgateway
   namespace: kgateway-system
@@ -343,7 +341,7 @@ spec:
         - name: KGW_DEFAULT_IMAGE_REGISTRY
           value: cr.kgateway.dev/kgateway-dev
         - name: KGW_DEFAULT_IMAGE_TAG
-          value: v2.4.8
+          value: v2.5.2
         - name: KGW_DEFAULT_IMAGE_PULL_POLICY
           value: IfNotPresent
         - name: KGW_DISCOVERY_NAMESPACE_SELECTORS
@@ -364,7 +362,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.namespace
-        image: cr.kgateway.dev/kgateway-dev/kgateway:v2.4.8
+        image: cr.kgateway.dev/kgateway-dev/kgateway:v2.5.2
         imagePullPolicy: IfNotPresent
         name: controller
         ports:
