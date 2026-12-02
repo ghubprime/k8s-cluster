@@ -1,3 +1,27 @@
+{{- $controllerPodAnnotations := ternary .Values.controller.podAnnotations .Values.podAnnotations (not (kindIs "invalid" .Values.controller.podAnnotations)) }}
+{{- /* The template owns prometheus.io/scrape|path|port whether they are enabled or disabled; strip them from user-provided annotations either way to avoid duplicate keys. */}}
+{{- $controllerPodAnnotations = omit $controllerPodAnnotations "prometheus.io/scrape" "prometheus.io/path" "prometheus.io/port" }}
+{{- $controllerPodSecurityContext := ternary .Values.controller.podSecurityContext .Values.podSecurityContext (not (kindIs "invalid" .Values.controller.podSecurityContext)) }}
+{{- $controllerSecurityContext := ternary .Values.controller.securityContext .Values.securityContext (not (kindIs "invalid" .Values.controller.securityContext)) }}
+{{- $controllerResources := ternary .Values.controller.resources .Values.resources (not (kindIs "invalid" .Values.controller.resources)) }}
+{{- $controllerNodeSelector := ternary .Values.controller.nodeSelector .Values.nodeSelector (not (kindIs "invalid" .Values.controller.nodeSelector)) }}
+{{- $controllerAffinity := ternary .Values.controller.affinity .Values.affinity (not (kindIs "invalid" .Values.controller.affinity)) }}
+{{- $controllerTolerations := ternary .Values.controller.tolerations .Values.tolerations (not (kindIs "invalid" .Values.controller.tolerations)) }}
+{{- $controllerTopologySpreadConstraints := ternary .Values.controller.topologySpreadConstraints .Values.topologySpreadConstraints (not (kindIs "invalid" .Values.controller.topologySpreadConstraints)) }}
+{{- $defaultReadinessProbe := dict "httpGet" (dict "path" "/readyz" "port" .Values.controller.service.ports.health) "initialDelaySeconds" 1 "periodSeconds" 10 }}
+{{- $readinessProbeDefaults := deepCopy $defaultReadinessProbe }}
+{{- $controllerReadinessProbe := deepCopy (.Values.controller.readinessProbe | default dict) }}
+{{- if or (hasKey $controllerReadinessProbe "exec") (hasKey $controllerReadinessProbe "tcpSocket") (hasKey $controllerReadinessProbe "grpc") }}
+{{- $readinessProbeDefaults = omit $readinessProbeDefaults "httpGet" }}
+{{- end }}
+{{- $controllerReadinessProbe = merge $controllerReadinessProbe $readinessProbeDefaults }}
+{{- $defaultStartupProbe := dict "httpGet" (dict "path" "/readyz" "port" .Values.controller.service.ports.health) "initialDelaySeconds" 0 "periodSeconds" 1 "failureThreshold" 600 }}
+{{- $startupProbeDefaults := deepCopy $defaultStartupProbe }}
+{{- $controllerStartupProbe := deepCopy (.Values.controller.startupProbe | default dict) }}
+{{- if or (hasKey $controllerStartupProbe "exec") (hasKey $controllerStartupProbe "tcpSocket") (hasKey $controllerStartupProbe "grpc") }}
+{{- $startupProbeDefaults = omit $startupProbeDefaults "httpGet" }}
+{{- end }}
+{{- $controllerStartupProbe = merge $controllerStartupProbe $startupProbeDefaults }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -10,7 +34,9 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
+  {{- if and (empty .Values.controller.horizontalPodAutoscaler) (not (kindIs "invalid" .Values.controller.replicaCount)) }}
   replicas: {{ .Values.controller.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "kgateway.selectorLabels" . | nindent 6 }}
@@ -20,29 +46,40 @@ spec:
   {{- end }}
   template:
     metadata:
+      {{- if or .Values.controller.prometheusAnnotations $controllerPodAnnotations }}
       annotations:
+        {{- if .Values.controller.prometheusAnnotations }}
         prometheus.io/path: "/metrics"
         prometheus.io/port: {{ .Values.controller.service.ports.metrics | default 9092 | quote}}
-        {{- toYaml .Values.podAnnotations | nindent 8 }}
+        prometheus.io/scrape: "true"
+        {{- end }}
+        {{- with $controllerPodAnnotations }}
+        {{- toYaml $controllerPodAnnotations | nindent 8 }}
+        {{- end }}
+      {{- end }}
       labels:
         {{- include "kgateway.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: controller
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if .Values.controller.priorityClassName }}
+      priorityClassName: {{ .Values.controller.priorityClassName | quote }}
+      {{- end }}
       serviceAccountName: {{ include "kgateway.serviceAccountName" . }}
-      {{- with .Values.podSecurityContext }}
+      {{- with $controllerPodSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       containers:
         - name: controller
-          {{- with .Values.securityContext }}
+          {{- with $controllerSecurityContext }}
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          image: "{{ .Values.controller.image.registry | default .Values.image.registry }}/{{ .Values.controller.image.repository }}:{{ .Values.controller.image.tag | default .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.controller.image.registry | default .Values.image.registry }}/{{ .Values.controller.image.repository }}:{{ include "kgateway.imageTag" (.Values.controller.image.tag | default .Values.image.tag | default .Chart.AppVersion) }}"
           imagePullPolicy: {{ .Values.controller.image.pullPolicy | default .Values.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.controller.service.ports.grpc }}
@@ -55,19 +92,9 @@ spec:
               name: metrics
               protocol: TCP
           readinessProbe:
-            httpGet:
-              path: /readyz
-              port: {{ .Values.controller.service.ports.health }}
-            initialDelaySeconds: 1
-            periodSeconds: 10
+            {{- toYaml $controllerReadinessProbe | nindent 12 }}
           startupProbe:
-            httpGet:
-              path: /readyz
-              port: {{ .Values.controller.service.ports.health }}
-            initialDelaySeconds: 0
-            periodSeconds: 1
-            {{/* Allow failing for 120s before the pod is killed */}}
-            failureThreshold: 120
+            {{- toYaml $controllerStartupProbe | nindent 12 }}
           env:
             - name: GOMEMLIMIT
               valueFrom:
@@ -88,11 +115,13 @@ spec:
             - name: KGW_DEFAULT_IMAGE_REGISTRY
               value: {{ .Values.image.registry }}
             - name: KGW_DEFAULT_IMAGE_TAG
-              value: {{ .Values.image.tag | default .Chart.AppVersion }}
+              value: {{ include "kgateway.imageTag" (.Values.image.tag | default .Chart.AppVersion) }}
             - name: KGW_DEFAULT_IMAGE_PULL_POLICY
               value: {{ .Values.image.pullPolicy | default "IfNotPresent" }}
             - name: KGW_DISCOVERY_NAMESPACE_SELECTORS
               value: {{ .Values.discoveryNamespaceSelectors | toJson | quote }}
+            - name: KGW_SERVICE_ENTRIES_EXCLUSION_LABEL_SELECTORS
+              value: {{ .Values.serviceEntriesExclusionLabelSelectors | toJson | quote }}
             - name: KGW_POLICY_MERGE
               value: {{ .Values.policyMerge | toJson | quote }}
             - name: KGW_VALIDATION_MODE
@@ -103,8 +132,6 @@ spec:
               value: {{ $value | quote }}
             {{- end }}
             {{- end }}
-            - name: KGW_ENABLE_AGENTGATEWAY
-              value: "false"
             - name: KGW_ENABLE_ENVOY
               value: "true"
             - name: KGW_GATEWAY_CLASS_PARAMETERS_REFS
@@ -122,7 +149,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- toYaml $controllerResources | nindent 12 }}
           {{- if .Values.controller.xds.tls.enabled }}
           volumeMounts:
             - name: xds-tls
@@ -135,16 +162,20 @@ spec:
           secret:
             secretName: kgateway-xds-cert
       {{- end }}
-      {{- with .Values.nodeSelector }}
+      {{- with $controllerNodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with .Values.affinity }}
+      {{- with $controllerAffinity }}
       affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with .Values.tolerations }}
+      {{- with $controllerTolerations }}
       tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $controllerTopologySpreadConstraints }}
+      topologySpreadConstraints:
         {{- toYaml . | nindent 8 }}
       {{- end }}
 {{- if .Values.gatewayClassParametersRefs }}

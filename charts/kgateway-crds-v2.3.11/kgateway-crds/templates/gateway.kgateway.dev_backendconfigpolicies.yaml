@@ -3,7 +3,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.1-0.20251023132335-bf7d6b742e6a
+    controller-gen.kubebuilder.io/version: v0.20.1
   labels:
     app: kgateway
     app.kubernetes.io/name: kgateway
@@ -86,6 +86,14 @@ spec:
                     format: int32
                     minimum: 0
                     type: integer
+                  trackRemaining:
+                    description: |-
+                      TrackRemaining controls whether Envoy tracks the remaining resource
+                      gauges for this circuit breaker threshold group. When enabled, the
+                      remaining_cx, remaining_pending, remaining_rq, and remaining_retries
+                      statistics are populated. Enabling this has a performance cost.
+                      If not specified, defaults to false.
+                    type: boolean
                 type: object
                 x-kubernetes-validations:
                 - message: at least one of the fields in [maxConnections maxPendingRequests
@@ -108,6 +116,7 @@ spec:
                       hour. To disable idle timeouts explicitly set this to 0.\n\tDisabling
                       this timeout has a highly likelihood of yielding connection
                       leaks due to lost TCP\n\tFIN packets, etc."
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -131,6 +140,7 @@ spec:
                     description: |-
                       Total duration to keep alive an HTTP request/response stream. If the time limit is reached the stream will be
                       reset independent of any other timeouts. If not specified, this value is not set.
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -139,10 +149,51 @@ spec:
               connectTimeout:
                 description: The timeout for new network connections to hosts in the
                   cluster.
+                maxLength: 32
                 type: string
                 x-kubernetes-validations:
                 - message: invalid duration value
                   rule: matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')
+              dns:
+                description: |-
+                  DNS contains DNS configuration. Note that this only applies to backends that resolve to Envoy DNS clusters, i.e.,
+                  Backends of type Static, AWS, or GCP.
+                properties:
+                  jitter:
+                    description: |-
+                      Jitter adds a random delay of up to this duration before each DNS refresh,
+                      spreading query load over time and helping prevent thundering-herd spikes.
+                      Must be less than or equal to refreshRate when both are set.
+                    maxLength: 32
+                    type: string
+                    x-kubernetes-validations:
+                    - message: invalid duration value
+                      rule: matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')
+                  refreshRate:
+                    description: |-
+                      RefreshRate controls how frequently Envoy polls DNS for this backend's hostnames.
+
+                      Minimum value is 1ms. If unset, Envoy's default of 5s is used.
+                      When Envoy respects DNS TTLs, lower TTL values effectively override this setting,
+                      so RefreshRate acts as the maximum polling interval.
+                      Recommended value for large-scale deployments is 60s or higher.
+                    maxLength: 32
+                    type: string
+                    x-kubernetes-validations:
+                    - message: invalid duration value
+                      rule: matches(self, '^([0-9]{1,5}(h|m|s|ms)){1,4}$')
+                    - message: refreshRate must be at least 1ms
+                      rule: duration(self) >= duration('1ms')
+                  respectTTL:
+                    description: |-
+                      RespectTTL instructs Envoy to honor TTL values returned by DNS responses.
+                      When enabled, TTLs lower than RefreshRate effectively become the refresh interval.
+                    type: boolean
+                type: object
+                x-kubernetes-validations:
+                - message: jitter must be less than or equal to refreshRate
+                  rule: '!(has(self.jitter) && has(self.refreshRate)) || duration(self.jitter)
+                    <= duration(self.refreshRate)'
               healthCheck:
                 description: HealthCheck contains the options necessary to configure
                   the health check.
@@ -202,6 +253,7 @@ spec:
                     type: object
                   interval:
                     description: Interval is the time between health checks.
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -210,6 +262,7 @@ spec:
                     description: |-
                       Timeout is time to wait for a health check response. If the timeout is reached the
                       health check attempt will be considered a failure.
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -293,10 +346,12 @@ spec:
                         <= 2147483647) || (type(self) == string && quantity(self).isGreaterThan(quantity('65534'))
                         && quantity(self).isLessThan(quantity('2147483648')))
                   maxConcurrentStreams:
-                    description: The maximum number of concurrent streams that the
-                      connection can have.
+                    description: |-
+                      The maximum number of concurrent streams that the connection can have.
+                      Envoy defaults to 1024.
                     format: int32
-                    minimum: 0
+                    maximum: 2147483647
+                    minimum: 1
                     type: integer
                   overrideStreamErrorOnInvalidHttpMessage:
                     description: |-
@@ -379,6 +434,7 @@ spec:
                               Represents the size of slow start window.
                               If set, the newly created host remains in slow start mode starting from its creation time
                               for the duration of slow start window.
+                            maxLength: 32
                             type: string
                             x-kubernetes-validations:
                             - message: invalid duration value
@@ -435,6 +491,7 @@ spec:
                                     TTL specifies the time to live of the cookie.
                                     If specified, a cookie with the TTL will be generated if the cookie is not present.
                                     If the TTL is present and zero, the generated cookie will be a session cookie.
+                                  maxLength: 32
                                   type: string
                                   x-kubernetes-validations:
                                   - message: invalid duration value
@@ -525,6 +582,7 @@ spec:
                                     TTL specifies the time to live of the cookie.
                                     If specified, a cookie with the TTL will be generated if the cookie is not present.
                                     If the TTL is present and zero, the generated cookie will be a session cookie.
+                                  maxLength: 32
                                   type: string
                                   x-kubernetes-validations:
                                   - message: invalid duration value
@@ -619,6 +677,7 @@ spec:
                               Represents the size of slow start window.
                               If set, the newly created host remains in slow start mode starting from its creation time
                               for the duration of slow start window.
+                            maxLength: 32
                             type: string
                             x-kubernetes-validations:
                             - message: invalid duration value
@@ -630,6 +689,7 @@ spec:
                       This allows batch updates of endpoints health/weight/metadata that happen during a time window.
                       this help lower cpu usage when endpoint change rate is high. defaults to 1 second.
                       Set to 0 to disable and have changes applied immediately.
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -650,6 +710,7 @@ spec:
                       The base time that a host is ejected for. The real time is equal to the
                       base time multiplied by the number of times the host has been ejected.
                       Defaults to 30s.
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -673,6 +734,7 @@ spec:
                       The time interval between ejection analysis sweeps. This can result in
                       both new ejections as well as hosts being returned to service. Defaults
                       to 10s.
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -788,6 +850,7 @@ spec:
                 properties:
                   keepAliveInterval:
                     description: The number of seconds between keep-alive probes.
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -803,6 +866,7 @@ spec:
                   keepAliveTime:
                     description: The number of seconds a connection needs to be idle
                       before keep-alive probes start being sent.
+                    maxLength: 32
                     type: string
                     x-kubernetes-validations:
                     - message: invalid duration value
@@ -919,8 +983,9 @@ spec:
                       WellKnownCACertificates specifies whether to use a well-known set of CA
                       certificates for validating the backend's certificate chain. Currently,
                       only the system certificate pool is supported via SDS.
-                    enum:
-                    - System
+                    maxLength: 253
+                    minLength: 1
+                    pattern: ^(System|([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/([A-Za-z0-9][-A-Za-z0-9_.]{0,61})?[A-Za-z0-9]))$
                     type: string
                 type: object
                 x-kubernetes-validations:
@@ -928,6 +993,25 @@ spec:
                     wellKnownCACertificates] must be set
                   rule: '[has(self.secretRef),has(self.files),has(self.insecureSkipVerify),has(self.wellKnownCACertificates)].filter(x,x==true).size()
                     == 1'
+              upstreamProxyProtocol:
+                description: |-
+                  UpstreamProxyProtocol configures the PROXY protocol for upstream connections to the backend.
+                  When enabled, the proxy protocol header is prepended to upstream connections,
+                  allowing backend services to see the original client connection information.
+                  See [Envoy documentation](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/transport_sockets/proxy_protocol/v3/upstream_proxy_protocol.proto) for more details.
+                properties:
+                  version:
+                    allOf:
+                    - enum:
+                      - V1
+                      - V2
+                    - enum:
+                      - V1
+                      - V2
+                    default: V1
+                    description: Version is the PROXY protocol version to use.
+                    type: string
+                type: object
             type: object
             x-kubernetes-validations:
             - message: at most one of the fields in [http1ProtocolOptions http2ProtocolOptions]
