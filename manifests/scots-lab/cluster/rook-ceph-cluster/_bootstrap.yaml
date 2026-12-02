@@ -1941,9 +1941,14 @@ metadata:
   namespace: rook-ceph
 spec:
   endpoints:
-  - interval: 10s
+  - honorLabels: true
+    interval: 10s
     path: /metrics
     port: ceph-exporter-http-metrics
+    relabelings:
+    - action: replace
+      replacement: rook-ceph
+      targetLabel: cluster
   namespaceSelector:
     matchNames:
     - rook-ceph
