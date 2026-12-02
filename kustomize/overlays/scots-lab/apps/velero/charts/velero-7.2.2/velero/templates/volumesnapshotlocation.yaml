@@ -1,13 +1,19 @@
-{{- if .Values.backupsEnabled }}
+{{- if .Values.snapshotsEnabled }}
 
-{{- if typeIs "[]interface {}" .Values.configuration.backupStorageLocation }}
-{{- range .Values.configuration.backupStorageLocation }}
+{{- if typeIs "[]interface {}" .Values.configuration.volumeSnapshotLocation }}
+{{- range .Values.configuration.volumeSnapshotLocation }}
 ---
 apiVersion: velero.io/v1
-kind: BackupStorageLocation
+kind: VolumeSnapshotLocation
 metadata:
   name: {{ .name | default "default" }}
   namespace: {{ $.Release.Namespace }}
+  {{- with .annotations }}
+  annotations:
+    {{- range $key, $value := . }}
+    {{- $key | nindent 4 }}: {{ $value | quote }}
+    {{- end }}
+  {{- end }}
   labels:
     app.kubernetes.io/name: {{ include "velero.name" $ }}
     app.kubernetes.io/instance: {{ $.Release.Name }}
@@ -24,27 +30,12 @@ spec:
     {{- end }}
   {{- end }}
   provider: {{ .provider }}
-  accessMode: {{ .accessMode | default "ReadWrite" }}
-  {{- with .default }}
-  default: {{ . }}
-  {{- end }}
-  {{- with .validationFrequency }}
-  validationFrequency: {{ . }}
-  {{- end }}
-  objectStorage:
-    bucket: {{ .bucket | quote }}
-    {{- with .prefix }}
-    prefix: {{ . | quote }}
-    {{- end }}
-    {{- with .caCert }}
-    caCert: {{ . }}
-    {{- end }}
 {{- with .config }}
   config:
 {{- range $key, $value := . }}
 {{- $key | nindent 4 }}: {{ $value | quote }}
 {{- end }}
-{{- end }}
+{{- end -}}
 {{- end }}
 {{- end }}
 {{- end }}
