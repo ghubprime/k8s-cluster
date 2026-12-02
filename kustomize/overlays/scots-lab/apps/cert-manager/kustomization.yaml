@@ -26,6 +26,7 @@ helmCharts:
       global:
         leaderElection:
           namespace: cert-manager
+        priorityClassName: homelab-critical   # re-homed 2026-12-02, see below
 
       # Scrape cert-manager so certificate-expiry alerting actually works.
       #
@@ -45,3 +46,40 @@ helmCharts:
         enabled: true
         servicemonitor:
           enabled: true
+
+      # Re-homed 2026-12-02 (Stage 8, Rule #32) from the orphaned values-scots-lab.yaml, which
+      # was never on the render path: none of this was live before.
+      #
+      # CRDs: the chart templates them only when crds.enabled, so from 2026-05-27 this render
+      # shipped ZERO CRDs and the live ones sat at v1.19.1, outside GitOps, under a v1.20.2
+      # controller. With them back in the render, every chart bump upgrades the CRDs in the same
+      # sync (ArgoCD applies CRDs before the Deployments). keep adds helm.sh/resource-policy;
+      # ArgoCD ignores that, so the patch below adds Prune=false: pruning these CRDs would
+      # cascade-delete every Certificate, Issuer and ClusterIssuer.
+      #
+      # Not re-homed: --enable-gateway-api. No Gateway carries cert-manager annotations (the
+      # wildcard is an explicit Certificate), so the gateway-shim would have nothing to do.
+      crds:
+        enabled: true
+        keep: true
+      # global.priorityClassName is set in the global: block at the top (one global key only -
+      # a second one would replace it and drop leaderElection.namespace, Rule #29).
+      resources:
+        requests: {cpu: 50m, memory: 128Mi}
+        limits: {cpu: 500m, memory: 512Mi}
+      cainjector:
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 250m, memory: 256Mi}
+      webhook:
+        resources:
+          requests: {cpu: 25m, memory: 32Mi}
+          limits: {cpu: 250m, memory: 128Mi}
+
+patches:
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: Prune=false
