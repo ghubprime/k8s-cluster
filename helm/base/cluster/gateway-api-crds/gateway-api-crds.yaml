@@ -9,4 +9,4 @@ releaseName: gateway-api-crds
 namespace: kube-system
 includeCRDs: true
 skipHooks: false
-version: 1.5.1
+version: 1.6.2
