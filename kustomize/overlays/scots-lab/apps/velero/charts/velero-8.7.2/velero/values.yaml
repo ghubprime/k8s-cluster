@@ -33,7 +33,7 @@ namespace:
 # enabling node-agent). Required.
 image:
   repository: velero/velero
-  tag: v1.14.1
+  tag: v1.15.2
   # Digest value example: sha256:d238835e151cec91c6a811fe3a89a66d3231d9f64d09e5f3c49552672d271f38.
   # If used, it will take precedence over the image.tag.
   # digest:
@@ -132,6 +132,9 @@ lifecycle: {}
 
 # Pod priority class name to use for the Velero deployment. Optional.
 priorityClassName: ""
+
+# Pod runtime class name to use for the Velero deployment. Optional.
+runtimeClassName: ""
 
 # The number of seconds to allow for graceful termination of the pod. Optional.
 terminationGracePeriodSeconds: 3600
@@ -536,6 +539,7 @@ deployNodeAgent: false
 
 nodeAgent:
   podVolumePath: /var/lib/kubelet/pods
+  pluginVolumePath: /var/lib/kubelet/plugins
   # Pod priority class name to use for the node-agent daemonset. Optional.
   priorityClassName: ""
   # Resource requests/limits to specify for the node-agent daemonset deployment. Optional.
@@ -556,6 +560,10 @@ nodeAgent:
 
   # labels to set for the node-agent daemonset. Optional.
   labels: {}
+
+  # Additional pod labels for the node-agent daemonset. Optional
+  # ref: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
+  podLabels: {}
 
   # will map /scratch to emptyDir. Set to false and specify your own volume
   # via extraVolumes and extraVolumeMounts that maps to /scratch
@@ -602,6 +610,9 @@ nodeAgent:
   # DNS configuration to use for the node-agent daemonset. Optional.
   dnsConfig: {}
 
+  # Update strategy to use for the node-agent daemonset. Optional.
+  updateStrategy: {}
+
 # Backup schedules to create.
 # Eg:
 # schedules:
@@ -614,6 +625,7 @@ nodeAgent:
 #     schedule: "0 0 * * *"
 #     useOwnerReferencesInBackup: false
 #     paused: false
+#     skipImmediately: false
 #     template:
 #       ttl: "240h"
 #       storageLocation: default

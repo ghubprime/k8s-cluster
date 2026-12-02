@@ -3,7 +3,7 @@
 # required through 1.18 - it is what turns the built-in plugin on.
 initContainers:
   - name: velero-plugin-for-aws
-    image: velero/velero-plugin-for-aws:v1.10.1  # moves one minor per Velero minor
+    image: velero/velero-plugin-for-aws:v1.11.1  # moves one minor per Velero minor
     volumeMounts:
       - mountPath: /target
         name: plugins
