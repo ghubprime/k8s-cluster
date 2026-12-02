@@ -14,10 +14,13 @@ helmCharts:
 
 # Added 2026-12-02 (Stage 8, chart 2.18.6 -> 2.22.0). Pruning this CRD would cascade-delete all
 # SealedSecrets and, through their ownerReferences, every Secret they unsealed - every app's
-# credentials at once. Until this bump the live CRD carried no ArgoCD tracking-id (kubectl-applied,
-# never re-applied under ApplyOutOfSyncOnly), so Argo could not prune it; the 2.22.0 CRD differs,
-# Argo applies it, adopts it, and from then on a render that drops it would prune it.
-# Same guard as cert-manager's CRDs.
+# credentials at once.
+#
+# Defense in depth, not a live hole: as of 2026-12-02 NO CRD in the cluster carries an ArgoCD
+# tracking-id (0 of 101 - Argo SSA-applied this one at the bump and still did not add it), so Argo
+# does not currently treat CRDs as prunable. If that ever changes (an ArgoCD upgrade, a tracking-
+# method change) this annotation is what stands between a bad render and every Secret in the
+# cluster. Same guard as cert-manager's CRDs.
 patches:
   - target:
       kind: CustomResourceDefinition
