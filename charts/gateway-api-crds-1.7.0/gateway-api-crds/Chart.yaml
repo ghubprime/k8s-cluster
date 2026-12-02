@@ -1,7 +1,7 @@
 annotations:
   category: DeveloperTools
 apiVersion: v2
-appVersion: 1.6.2
+appVersion: 1.7.0
 description: Manage gateway-api (experimental) CRDs
 keywords:
 - gateway-api
@@ -13,4 +13,4 @@ name: gateway-api-crds
 sources:
 - https://github.com/wiremind/wiremind-helm-charts/tree/main/charts/gateway-api-crds
 - https://github.com/kubernetes-sigs/gateway-api
-version: 1.6.2
+version: 1.7.0

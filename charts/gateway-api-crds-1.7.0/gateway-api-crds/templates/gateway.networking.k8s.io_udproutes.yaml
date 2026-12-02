@@ -2,19 +2,19 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/4530
-    gateway.networking.k8s.io/bundle-version: v1.6.2
+    api-approved.kubernetes.io: https://github.com/kubernetes-sigs/gateway-api/pull/5371
+    gateway.networking.k8s.io/bundle-version: v1.7.0
     gateway.networking.k8s.io/channel: experimental
-  name: tcproutes.gateway.networking.k8s.io
+  name: udproutes.gateway.networking.k8s.io
 spec:
   group: gateway.networking.k8s.io
   names:
     categories:
     - gateway-api
-    kind: TCPRoute
-    listKind: TCPRouteList
-    plural: tcproutes
-    singular: tcproute
+    kind: UDPRoute
+    listKind: UDPRouteList
+    plural: udproutes
+    singular: udproute
   scope: Namespaced
   versions:
   - additionalPrinterColumns:
@@ -25,9 +25,9 @@ spec:
     schema:
       openAPIV3Schema:
         description: |-
-          TCPRoute provides a way to route TCP requests. When combined with a Gateway
-          listener, it can be used to forward connections on the port specified by the
-          listener to a set of backends specified by the TCPRoute.
+          UDPRoute provides a way to route UDP traffic. When combined with a Gateway
+          listener, it can be used to forward traffic on the port specified by the
+          listener to a set of backends specified by the UDPRoute.
         properties:
           apiVersion:
             description: |-
@@ -47,7 +47,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: Spec defines the desired state of TCPRoute.
+            description: Spec defines the desired state of UDPRoute.
             properties:
               parentRefs:
                 description: |-
@@ -286,20 +286,20 @@ spec:
                     || p2.port == 0)) || (has(p1.port) && has(p2.port) && p1.port
                     == p2.port))))
               rules:
-                description: Rules are a list of TCP matchers and actions.
+                description: Rules are a list of UDP matchers and actions.
                 items:
-                  description: TCPRouteRule is the configuration for a given rule.
+                  description: UDPRouteRule is the configuration for a given rule.
                   properties:
                     backendRefs:
                       description: |-
                         BackendRefs defines the backend(s) where matching requests should be
                         sent. If unspecified or invalid (refers to a nonexistent resource or a
                         Service with no endpoints), the underlying implementation MUST actively
-                        reject connection attempts to this backend. Connection rejections must
+                        reject connection attempts to this backend. Packet drops must
                         respect weight; if an invalid backend is requested to have 80% of
-                        connections, then 80% of connections must be rejected instead.
+                        the packets, then 80% of packets must be dropped instead.
 
-                        Support: Core for Kubernetes Service
+                        Support: Extended for Kubernetes Service
                       items:
                         description: |-
                           BackendRef defines how a Route should forward a request to a Kubernetes
@@ -417,6 +417,9 @@ spec:
                         - message: Must have port for Service reference
                           rule: '(size(self.group) == 0 && self.kind == ''Service'')
                             ? has(self.port) : true'
+                        - message: Must not have port for Backend reference
+                          rule: '(self.group == ''gateway.networking.x-k8s.io'' &&
+                            self.kind == ''XBackend'') ? !has(self.port) : true'
                       maxItems: 16
                       minItems: 1
                       type: array
@@ -457,7 +460,7 @@ spec:
             - rules
             type: object
           status:
-            description: Status defines the current state of TCPRoute.
+            description: Status defines the current state of UDPRoute.
             properties:
               parents:
                 description: |-
@@ -741,15 +744,15 @@ spec:
       name: Age
       type: date
     deprecated: true
-    deprecationWarning: The v1alpha2 version of TCPRoute has been deprecated and will
+    deprecationWarning: The v1alpha2 version of UDPRoute has been deprecated and will
       be removed in a future release of the API. Please upgrade to v1.
     name: v1alpha2
     schema:
       openAPIV3Schema:
         description: |-
-          TCPRoute provides a way to route TCP requests. When combined with a Gateway
-          listener, it can be used to forward connections on the port specified by the
-          listener to a set of backends specified by the TCPRoute.
+          UDPRoute provides a way to route UDP traffic. When combined with a Gateway
+          listener, it can be used to forward traffic on the port specified by the
+          listener to a set of backends specified by the UDPRoute.
         properties:
           apiVersion:
             description: |-
@@ -769,7 +772,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: Spec defines the desired state of TCPRoute.
+            description: Spec defines the desired state of UDPRoute.
             properties:
               parentRefs:
                 description: |-
@@ -1008,20 +1011,20 @@ spec:
                     || p2.port == 0)) || (has(p1.port) && has(p2.port) && p1.port
                     == p2.port))))
               rules:
-                description: Rules are a list of TCP matchers and actions.
+                description: Rules are a list of UDP matchers and actions.
                 items:
-                  description: TCPRouteRule is the configuration for a given rule.
+                  description: UDPRouteRule is the configuration for a given rule.
                   properties:
                     backendRefs:
                       description: |-
                         BackendRefs defines the backend(s) where matching requests should be
                         sent. If unspecified or invalid (refers to a nonexistent resource or a
                         Service with no endpoints), the underlying implementation MUST actively
-                        reject connection attempts to this backend. Connection rejections must
+                        reject connection attempts to this backend. Packet drops must
                         respect weight; if an invalid backend is requested to have 80% of
-                        connections, then 80% of connections must be rejected instead.
+                        the packets, then 80% of packets must be dropped instead.
 
-                        Support: Core for Kubernetes Service
+                        Support: Extended for Kubernetes Service
                       items:
                         description: |-
                           BackendRef defines how a Route should forward a request to a Kubernetes
@@ -1139,6 +1142,9 @@ spec:
                         - message: Must have port for Service reference
                           rule: '(size(self.group) == 0 && self.kind == ''Service'')
                             ? has(self.port) : true'
+                        - message: Must not have port for Backend reference
+                          rule: '(self.group == ''gateway.networking.x-k8s.io'' &&
+                            self.kind == ''XBackend'') ? !has(self.port) : true'
                       maxItems: 16
                       minItems: 1
                       type: array
@@ -1183,7 +1189,7 @@ spec:
             - rules
             type: object
           status:
-            description: Status defines the current state of TCPRoute.
+            description: Status defines the current state of UDPRoute.
             properties:
               parents:
                 description: |-
