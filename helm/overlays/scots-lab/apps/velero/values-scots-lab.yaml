@@ -5,11 +5,11 @@
 # same minor (latest-stable-GA rule); drop this block when the chart catches up.
 image:
   repository: velero/velero
-  tag: v1.17.2
+  tag: v1.18.5
 
 initContainers:
   - name: velero-plugin-for-aws
-    image: velero/velero-plugin-for-aws:v1.13.2  # moves one minor per Velero minor
+    image: velero/velero-plugin-for-aws:v1.14.5  # moves one minor per Velero minor
     volumeMounts:
       - mountPath: /target
         name: plugins
