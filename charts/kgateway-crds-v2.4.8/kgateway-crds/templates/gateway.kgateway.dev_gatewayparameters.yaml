@@ -257,6 +257,17 @@ spec:
                                 minimum: 0
                                 type: integer
                             type: object
+                          enableReadinessProbeProxyProtocol:
+                            description: |-
+                              EnableReadinessProbeProxyProtocol enables the PROXY protocol listener filter
+                              on the kgateway readiness listener (port 8082).
+                              Set this to true if and only if the load balancer in front of the gateway
+                              prepends PROXY protocol headers to incoming TCP connections targeting the
+                              readiness port. For example, when using an AWS NLB with proxy protocol v2
+                              enabled at the target group level
+                              (`service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: "*"`).
+                              Defaults to false.
+                            type: boolean
                           logFormat:
                             description: |-
                               Envoy application log format. Does *not* affect access logs. Can be JSON or custom text format.
@@ -541,7 +552,15 @@ spec:
                           version>\n\tpullPolicy: IfNotPresent"
                         properties:
                           digest:
-                            description: The hash digest of the image, e.g. `sha256:12345...`
+                            description: |-
+                              The hash digest of the image, e.g. `sha256:12345...`
+
+                              Tag and Digest are coupled at merge time: specifying a non-empty Digest
+                              without also specifying a Tag clears any inherited Tag, so the rendered
+                              image reference is `repo@digest`. To keep both an inherited (or
+                              overridden) tag and digest, specify non-empty values for both fields.
+                              To clear an inherited Digest while keeping an inherited Tag, set Digest
+                              to the empty string.
                             type: string
                           pullPolicy:
                             description: |-
@@ -556,7 +575,15 @@ spec:
                             description: The image repository (name).
                             type: string
                           tag:
-                            description: The image tag.
+                            description: |-
+                              The image tag.
+
+                              Tag and Digest are coupled at merge time: specifying a non-empty Tag
+                              without also specifying a Digest clears any inherited Digest, so the
+                              rendered image reference is `repo:tag`. To keep both an inherited (or
+                              overridden) tag and digest, specify non-empty values for both fields.
+                              To clear an inherited Tag while keeping an inherited Digest, set Tag to
+                              the empty string.
                             type: string
                         type: object
                       resources:
@@ -2466,7 +2493,15 @@ spec:
                               for details.
                             properties:
                               digest:
-                                description: The hash digest of the image, e.g. `sha256:12345...`
+                                description: |-
+                                  The hash digest of the image, e.g. `sha256:12345...`
+
+                                  Tag and Digest are coupled at merge time: specifying a non-empty Digest
+                                  without also specifying a Tag clears any inherited Tag, so the rendered
+                                  image reference is `repo@digest`. To keep both an inherited (or
+                                  overridden) tag and digest, specify non-empty values for both fields.
+                                  To clear an inherited Digest while keeping an inherited Tag, set Digest
+                                  to the empty string.
                                 type: string
                               pullPolicy:
                                 description: |-
@@ -2481,7 +2516,15 @@ spec:
                                 description: The image repository (name).
                                 type: string
                               tag:
-                                description: The image tag.
+                                description: |-
+                                  The image tag.
+
+                                  Tag and Digest are coupled at merge time: specifying a non-empty Tag
+                                  without also specifying a Digest clears any inherited Digest, so the
+                                  rendered image reference is `repo:tag`. To keep both an inherited (or
+                                  overridden) tag and digest, specify non-empty values for both fields.
+                                  To clear an inherited Tag while keeping an inherited Digest, set Tag to
+                                  the empty string.
                                 type: string
                             type: object
                           istioDiscoveryAddress:
@@ -5934,7 +5977,7 @@ spec:
                           type: string
                         description: |-
                           A selector which must be true for the pod to fit on a node. See
-                          https://kubernetes.io/docs/concepts/configuration/assign-pod-node/ for
+                          https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/ for
                           details.
                         type: object
                       priorityClassName:
@@ -6506,7 +6549,6 @@ spec:
                         type: integer
                       tolerations:
                         description: |-
-                          do not use slice of pointers: https://github.com/kubernetes/code-generator/issues/166
                           If specified, the pod's tolerations. See
                           https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.26/#toleration-v1-core
                           for details.
@@ -6746,7 +6788,15 @@ spec:
                           for details.
                         properties:
                           digest:
-                            description: The hash digest of the image, e.g. `sha256:12345...`
+                            description: |-
+                              The hash digest of the image, e.g. `sha256:12345...`
+
+                              Tag and Digest are coupled at merge time: specifying a non-empty Digest
+                              without also specifying a Tag clears any inherited Tag, so the rendered
+                              image reference is `repo@digest`. To keep both an inherited (or
+                              overridden) tag and digest, specify non-empty values for both fields.
+                              To clear an inherited Digest while keeping an inherited Tag, set Digest
+                              to the empty string.
                             type: string
                           pullPolicy:
                             description: |-
@@ -6761,7 +6811,15 @@ spec:
                             description: The image repository (name).
                             type: string
                           tag:
-                            description: The image tag.
+                            description: |-
+                              The image tag.
+
+                              Tag and Digest are coupled at merge time: specifying a non-empty Tag
+                              without also specifying a Digest clears any inherited Digest, so the
+                              rendered image reference is `repo:tag`. To keep both an inherited (or
+                              overridden) tag and digest, specify non-empty values for both fields.
+                              To clear an inherited Tag while keeping an inherited Digest, set Tag to
+                              the empty string.
                             type: string
                         type: object
                       resources:
