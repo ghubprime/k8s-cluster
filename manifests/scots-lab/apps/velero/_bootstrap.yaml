@@ -64,6 +64,13 @@ spec:
                 description: MaintenanceFrequency is how often maintenance should
                   be run.
                 type: string
+              repositoryConfig:
+                additionalProperties:
+                  type: string
+                description: RepositoryConfig is for repository-specific configuration
+                  fields.
+                nullable: true
+                type: object
               repositoryType:
                 description: RepositoryType indicates the type of the backend repository
                 enum:
@@ -3332,7 +3339,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero-server
   namespace: velero
 ---
@@ -3344,7 +3351,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero-server
   namespace: velero
 rules:
@@ -3363,7 +3370,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero-server
   namespace: velero
 roleRef:
@@ -3383,7 +3390,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero-server
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -3416,7 +3423,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero
   namespace: velero
 spec:
@@ -3437,9 +3444,9 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    app.kubernetes.io/version: 1.14.1
+    app.kubernetes.io/version: 1.15.2
     component: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero
   namespace: velero
 spec:
@@ -3460,8 +3467,8 @@ spec:
         app.kubernetes.io/instance: velero
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: velero
-        app.kubernetes.io/version: 1.14.1
-        helm.sh/chart: velero-7.2.2
+        app.kubernetes.io/version: 1.15.2
+        helm.sh/chart: velero-8.7.2
         name: velero
     spec:
       containers:
@@ -3490,7 +3497,7 @@ spec:
           value: /credentials/cloud
         - name: ALIBABA_CLOUD_CREDENTIALS_FILE
           value: /credentials/cloud
-        image: velero/velero:v1.14.1
+        image: velero/velero:v1.15.2
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 5
@@ -3532,7 +3539,7 @@ spec:
           name: scratch
       dnsPolicy: ClusterFirst
       initContainers:
-      - image: velero/velero-plugin-for-aws:v1.10.1
+      - image: velero/velero-plugin-for-aws:v1.11.1
         name: velero-plugin-for-aws
         volumeMounts:
         - mountPath: /target
@@ -3557,7 +3564,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: node-agent
   namespace: velero
 spec:
@@ -3574,7 +3581,7 @@ spec:
         app.kubernetes.io/instance: velero
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: velero
-        helm.sh/chart: velero-7.2.2
+        helm.sh/chart: velero-8.7.2
         name: node-agent
     spec:
       containers:
@@ -3603,7 +3610,7 @@ spec:
           value: /credentials/cloud
         - name: ALIBABA_CLOUD_CREDENTIALS_FILE
           value: /credentials/cloud
-        image: velero/velero:v1.14.1
+        image: velero/velero:v1.15.2
         imagePullPolicy: IfNotPresent
         name: node-agent
         ports:
@@ -3624,6 +3631,9 @@ spec:
         - mountPath: /host_pods
           mountPropagation: HostToContainer
           name: host-pods
+        - mountPath: /host_plugins
+          mountPropagation: HostToContainer
+          name: host-plugins
         - mountPath: /scratch
           name: scratch
       dnsPolicy: ClusterFirst
@@ -3638,6 +3648,9 @@ spec:
       - hostPath:
           path: /var/lib/kubelet/pods
         name: host-pods
+      - hostPath:
+          path: /var/lib/kubelet/plugins
+        name: host-plugins
       - emptyDir: {}
         name: scratch
 ---
@@ -3662,7 +3675,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: default
   namespace: velero
 spec:
@@ -3682,7 +3695,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero-cluster-backup
   namespace: velero
 spec:
@@ -3700,7 +3713,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero-critical-data-backup
   namespace: velero
 spec:
@@ -3725,7 +3738,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: velero-deep-cluster-backup
   namespace: velero
 spec:
@@ -3751,7 +3764,7 @@ metadata:
     app.kubernetes.io/instance: velero
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velero
-    helm.sh/chart: velero-7.2.2
+    helm.sh/chart: velero-8.7.2
   name: default
   namespace: velero
 spec:
