@@ -6,8 +6,22 @@ resources:
 helmCharts:
   - name: sealed-secrets
     repo: https://bitnami.github.io/sealed-secrets
-    version: 2.18.6
+    version: 2.22.0
     releaseName: sealed-secrets
     namespace: kube-system
     includeCRDs: true
     valuesFile: ../../../../../helm/overlays/scots-lab/apps/sealed-secrets/values-scots-lab.yaml
+
+# Added 2026-12-02 (Stage 8, chart 2.18.6 -> 2.22.0). Pruning this CRD would cascade-delete all
+# SealedSecrets and, through their ownerReferences, every Secret they unsealed - every app's
+# credentials at once. Until this bump the live CRD carried no ArgoCD tracking-id (kubectl-applied,
+# never re-applied under ApplyOutOfSyncOnly), so Argo could not prune it; the 2.22.0 CRD differs,
+# Argo applies it, adopts it, and from then on a render that drops it would prune it.
+# Same guard as cert-manager's CRDs.
+patches:
+  - target:
+      kind: CustomResourceDefinition
+    patch: |-
+      - op: add
+        path: /metadata/annotations/argocd.argoproj.io~1sync-options
+        value: Prune=false
