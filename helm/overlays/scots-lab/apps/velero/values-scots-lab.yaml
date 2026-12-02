@@ -1,9 +1,15 @@
 # The CSI plugin is built into the server since Velero 1.14. Keeping velero-plugin-for-csi as an
 # initContainer registers it twice and the server fails to start. EnableCSI (below) is still
 # required through 1.18 - it is what turns the built-in plugin on.
+# Server + node-agent image. Pinned past the chart default when upstream has a newer patch of the
+# same minor (latest-stable-GA rule); drop this block when the chart catches up.
+image:
+  repository: velero/velero
+  tag: v1.17.2
+
 initContainers:
   - name: velero-plugin-for-aws
-    image: velero/velero-plugin-for-aws:v1.12.2  # moves one minor per Velero minor
+    image: velero/velero-plugin-for-aws:v1.13.2  # moves one minor per Velero minor
     volumeMounts:
       - mountPath: /target
         name: plugins
