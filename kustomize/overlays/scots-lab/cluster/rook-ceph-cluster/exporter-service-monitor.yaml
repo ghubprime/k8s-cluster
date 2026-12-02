@@ -1,3 +1,8 @@
+# Mirrors what the Rook operator itself writes for this object (rook 1.21: honorLabels + the
+# `cluster` relabel). Rook and ArgoCD both manage it; any field that differs makes them fight -
+# Argo selfHeals it back, the next operator reconcile rewrites it. Found 2026-12-02, OutOfSync
+# right after the operator first reconciled cleanly on 1.21.3. Re-diff after every Rook bump:
+#   kubectl -n rook-ceph get servicemonitor rook-ceph-exporter -o yaml
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
@@ -17,3 +22,8 @@ spec:
     - port: ceph-exporter-http-metrics
       path: /metrics
       interval: 10s
+      honorLabels: true
+      relabelings:
+        - action: replace
+          replacement: rook-ceph
+          targetLabel: cluster
