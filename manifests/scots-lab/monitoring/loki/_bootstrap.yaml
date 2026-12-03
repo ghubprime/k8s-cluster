@@ -18,8 +18,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: alloy
     app.kubernetes.io/part-of: alloy
-    app.kubernetes.io/version: v1.16.1
-    helm.sh/chart: alloy-1.8.2
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: alloy-1.16.0
   name: alloy
   namespace: loki
 ---
@@ -57,8 +57,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: alloy
     app.kubernetes.io/part-of: alloy
-    app.kubernetes.io/version: v1.16.1
-    helm.sh/chart: alloy-1.8.2
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: alloy-1.16.0
   name: alloy
 rules:
 - apiGroups:
@@ -204,8 +204,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: alloy
     app.kubernetes.io/part-of: alloy
-    app.kubernetes.io/version: v1.16.1
-    helm.sh/chart: alloy-1.8.2
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: alloy-1.16.0
   name: alloy
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -312,8 +312,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: alloy
     app.kubernetes.io/part-of: alloy
-    app.kubernetes.io/version: v1.16.1
-    helm.sh/chart: alloy-1.8.2
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: alloy-1.16.0
   name: alloy
   namespace: loki
 ---
@@ -455,8 +455,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: alloy
     app.kubernetes.io/part-of: alloy
-    app.kubernetes.io/version: v1.16.1
-    helm.sh/chart: alloy-1.8.2
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: alloy-1.16.0
   name: alloy
   namespace: loki
 spec:
@@ -781,8 +781,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: alloy
     app.kubernetes.io/part-of: alloy
-    app.kubernetes.io/version: v1.16.1
-    helm.sh/chart: alloy-1.8.2
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: alloy-1.16.0
   name: alloy
   namespace: loki
 spec:
@@ -818,7 +818,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: spec.nodeName
-        image: docker.io/grafana/alloy:v1.16.1
+        image: docker.io/grafana/alloy:v1.22.0
         imagePullPolicy: IfNotPresent
         name: alloy
         ports:
@@ -831,19 +831,36 @@ spec:
             scheme: HTTP
           initialDelaySeconds: 10
           timeoutSeconds: 1
+        resources:
+          limits:
+            memory: 768Mi
+          requests:
+            cpu: 50m
+            memory: 192Mi
         volumeMounts:
         - mountPath: /etc/alloy
           name: config
       - args:
         - --watched-dir=/etc/alloy
         - --reload-url=http://localhost:12345/-/reload
-        image: quay.io/prometheus-operator/prometheus-config-reloader:v0.91.0@sha256:7d9e4eea5f1139e602508871f422b0116c60e87c662f3dcd234d5ab60cd0d8c1
+        image: quay.io/prometheus-operator/prometheus-config-reloader:v0.94.2@sha256:a1897c67478bc23434534e91ad3855280771196b1daf17144db9dbcb655bef71
         imagePullPolicy: IfNotPresent
         name: config-reloader
         resources:
           requests:
             cpu: 10m
             memory: 50Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 65534
+          runAsNonRoot: true
+          runAsUser: 65534
+          seccompProfile:
+            type: RuntimeDefault
         volumeMounts:
         - mountPath: /etc/alloy
           name: config
@@ -863,8 +880,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: alloy
     app.kubernetes.io/part-of: alloy
-    app.kubernetes.io/version: v1.16.1
-    helm.sh/chart: alloy-1.8.2
+    app.kubernetes.io/version: v1.22.0
+    helm.sh/chart: alloy-1.16.0
   name: alloy
   namespace: loki
 spec:
