@@ -15,7 +15,7 @@ spec:
       priorityClassName: system-node-critical
       containers:
         - name: kube-multus
-          image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.2.2-thick
+          image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2-thick
           resources:
             $patch: delete # prevent OOM kill on startup
           lifecycle:
@@ -61,7 +61,7 @@ spec:
             - name: cni-tools
               mountPath: /cni-tools
         - name: install-multus-binary
-          image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.2.2-thick
+          image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2-thick
           command:
             - "sh"
             - "-c"
