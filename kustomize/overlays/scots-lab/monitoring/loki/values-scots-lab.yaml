@@ -1,5 +1,5 @@
 # Loki Helm values for scots-lab (Monolithic mode)
-# Migrated from chart 6.55.0 → 13.1.2 (grafana-community/helm-charts)
+# Migrated from chart 6.55.0 → 13.1.2 (grafana-community/helm-charts); 21.6.5 since 2026-12-02
 # Appropriate for a 3-node homelab cluster with filesystem storage on Ceph
 
 # Deployment mode — "Monolithic" replaces the deprecated "SingleBinary" name
@@ -72,10 +72,6 @@ write:
 backend:
   replicas: 0
 
-# ServiceMonitor for Prometheus scraping (top-level in 13.x)
-serviceMonitor:
-  enabled: true
-
 # Loki Canary not needed for homelab
 lokiCanary:
   enabled: false
@@ -86,6 +82,11 @@ monitoring:
     enabled: false
   rules:
     enabled: false
+  # ServiceMonitor lives here. A top-level `serviceMonitor:` key was silently ignored by chart 13
+  # (Loki was never scraped - no `loki` job in Prometheus) and is rejected outright by the chart 20+
+  # values schema ("Additional property serviceMonitor is not allowed").
+  serviceMonitor:
+    enabled: true
 
 # Test pods not needed
 test:
