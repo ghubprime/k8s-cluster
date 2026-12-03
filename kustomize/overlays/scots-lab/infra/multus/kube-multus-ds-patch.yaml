@@ -3,6 +3,10 @@ kind: DaemonSet
 metadata:
   name: kube-multus-ds
 spec:
+  # A crash-looping daemon is "Running" for a moment after each restart; with no readiness probe that was
+  # enough for maxUnavailable: 1 to move on, and a bad image reached all three nodes in ~40 s (2026-12-03).
+  # 30 s of continuous readiness stops a broken rollout at the first node.
+  minReadySeconds: 30
   selector:
     matchLabels:
       name: multus
@@ -17,20 +21,33 @@ spec:
           lifecycle:
             preStop:
               exec:
-                command: # workaround, see multus-cni#1391
+                # Workaround for multus-cni#1391: the daemon deletes 00-multus.conf on shutdown, which would
+                # leave the node with no CNI config until the next daemon starts. Pin it immutable first.
+                # chattr comes from the static busybox the init container drops in /cni-tools: multus
+                # images >= 4.3 (debian slim) ship no chattr, and the old `chattr ... || exit 0` silently
+                # did nothing - which crash-looped every node on 2026-12-03.
+                command:
                   - "/bin/sh"
                   - "-c"
-                  - "chattr -f +i /host/etc/cni/net.d/00-multus.conf || exit 0"
+                  - "[ ! -e /host/etc/cni/net.d/00-multus.conf ] || /cni-tools/busybox chattr +i /host/etc/cni/net.d/00-multus.conf"
           volumeMounts:
             - name: multus-cni-config
               mountPath: /tmp/multus
+            - name: cni-tools
+              mountPath: /cni-tools
       initContainers:
-        - name: remove-multusconf-persistence # workaround, see multus-cni#1391
-          image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.2.2-thick
+        - name: remove-multusconf-persistence # workaround, see multus-cni#1391 and the preStop above
+          # Pinned static busybox: provides chattr here and, copied to /cni-tools, to the daemon's preStop.
+          # Fails loudly - a lock that cannot be cleared means the daemon cannot write its config.
+          image: docker.io/library/busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
           command:
             - "/bin/sh"
             - "-c"
-            - "chattr -f -i /host/etc/cni/net.d/00-multus.conf || exit 0"
+            - |
+              set -e
+              cp /bin/busybox /cni-tools/busybox
+              f=/host/etc/cni/net.d/00-multus.conf
+              if [ -e "$f" ]; then lsattr "$f"; chattr -i "$f"; lsattr "$f"; else echo "$f absent"; fi
           resources:
             requests:
               cpu: "10m"
@@ -41,6 +58,8 @@ spec:
           volumeMounts:
             - name: cni
               mountPath: /host/etc/cni/net.d
+            - name: cni-tools
+              mountPath: /cni-tools
         - name: install-multus-binary
           image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.2.2-thick
           command:
@@ -62,6 +81,8 @@ spec:
           - mountPath: /host/opt/cni/bin
             name: cnibin
       volumes:
+        - name: cni-tools
+          emptyDir: {}
         - name: multus-cni-config
           configMap:
             name: multus-cni-config
