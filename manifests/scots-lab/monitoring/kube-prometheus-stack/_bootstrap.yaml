@@ -79140,7 +79140,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       serviceAccountName: kube-prometheus-stack-admission
-  ttlSecondsAfterFinished: 60
+  ttlSecondsAfterFinished: 3600
 ---
 apiVersion: batch/v1
 kind: Job
@@ -79202,7 +79202,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       serviceAccountName: kube-prometheus-stack-admission
-  ttlSecondsAfterFinished: 60
+  ttlSecondsAfterFinished: 3600
 ---
 apiVersion: bitnami.com/v1alpha1
 kind: SealedSecret
@@ -82898,13 +82898,29 @@ spec:
         severity: critical
     - alert: VeleroBackupMissing
       annotations:
-        description: No successful backup for schedule {{ $labels.schedule }} in over
-          8 hours. The backup pipeline may be stalled or OOMKilled.
-        summary: Velero backup missing for 8+ hours ({{ $labels.schedule }})
-      expr: time() - velero_backup_last_successful_timestamp{schedule!=""} > 28800
+        description: No successful backup for schedule {{ $labels.schedule }} for
+          longer than its interval plus slack. The backup pipeline may be stalled,
+          failing, or OOMKilled.
+        summary: Velero backup overdue ({{ $labels.schedule }})
+      expr: |
+        (time() - velero_backup_last_successful_timestamp{schedule="velero-cluster-backup"} > 8 * 3600)
+        or (time() - velero_backup_last_successful_timestamp{schedule="velero-critical-data-backup"} > 26 * 3600)
+        or (time() - velero_backup_last_successful_timestamp{schedule="velero-deep-cluster-backup"} > 52 * 3600)
+        or (time() - velero_backup_last_successful_timestamp{schedule!="", schedule!~"velero-(cluster|critical-data|deep-cluster)-backup"} > 26 * 3600)
       for: 5m
       labels:
         severity: warning
+    - alert: VeleroMetricsBlind
+      annotations:
+        description: velero_backup_last_successful_timestamp has no series, so VeleroBackupFailed,
+          VeleroBackupPartiallyFailed and VeleroBackupMissing cannot fire. Check the
+          velero ServiceMonitor (metrics.serviceMonitor in the velero values) and
+          the scrape target.
+        summary: Velero server metrics are not being scraped
+      expr: absent(velero_backup_last_successful_timestamp)
+      for: 30m
+      labels:
+        severity: critical
     - alert: VeleroBackupRepositoryNotReady
       annotations:
         description: BackupRepository {{ $labels.name }} has not been Ready for 15

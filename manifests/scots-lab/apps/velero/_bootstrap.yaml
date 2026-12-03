@@ -3672,10 +3672,7 @@ spec:
     type: Recreate
   template:
     metadata:
-      annotations:
-        prometheus.io/path: /metrics
-        prometheus.io/port: "8085"
-        prometheus.io/scrape: "true"
+      annotations: null
       labels:
         app.kubernetes.io/instance: velero
         app.kubernetes.io/managed-by: Helm
@@ -3890,6 +3887,29 @@ spec:
       name: velero-cloudflare-credentials
       namespace: velero
     type: Opaque
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    app.kubernetes.io/instance: velero
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: velero
+    helm.sh/chart: velero-12.2.5
+  name: velero
+  namespace: velero
+spec:
+  endpoints:
+  - interval: 30s
+    port: http-monitoring
+    scrapeTimeout: 10s
+  namespaceSelector:
+    matchNames:
+    - velero
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: velero
+      app.kubernetes.io/name: velero
 ---
 apiVersion: velero.io/v1
 kind: BackupStorageLocation
