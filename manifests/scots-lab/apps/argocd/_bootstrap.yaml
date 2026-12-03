@@ -34557,6 +34557,12 @@ data:
     clientID: argocd-client
     clientSecret: $argocd-oidc-secret:oidc.keycloak.clientSecret
     requestedScopes: ["openid", "profile", "email", "groups"]
+  resource.customizations.health.velero.io_Backup: |
+    hs = { status = "Healthy", message = "phase unknown" }
+    if obj.status ~= nil and obj.status.phase ~= nil then
+      hs.message = obj.status.phase
+    end
+    return hs
   resource.customizations.ignoreDifferences.apps_StatefulSet: |
     jqPathExpressions:
       - '.spec.volumeClaimTemplates[]?.status'
@@ -35402,7 +35408,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: 0613d6ee8b7649a071f2d6c899e9eada2b0abfefb88e214903cd8ff0df2c7ee1
+        checksum/cm: b562a7d998f954ba159d74a1d92a0feffef718eadfdddd7cec58ddcb0519abf2
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: repo-server
@@ -35879,7 +35885,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: 0613d6ee8b7649a071f2d6c899e9eada2b0abfefb88e214903cd8ff0df2c7ee1
+        checksum/cm: b562a7d998f954ba159d74a1d92a0feffef718eadfdddd7cec58ddcb0519abf2
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: server
@@ -36394,7 +36400,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: 0613d6ee8b7649a071f2d6c899e9eada2b0abfefb88e214903cd8ff0df2c7ee1
+        checksum/cm: b562a7d998f954ba159d74a1d92a0feffef718eadfdddd7cec58ddcb0519abf2
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: application-controller
