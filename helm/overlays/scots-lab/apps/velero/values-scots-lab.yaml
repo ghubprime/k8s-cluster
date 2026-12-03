@@ -207,3 +207,16 @@ extraObjects:
                 - emptyDir
             action:
               type: skip
+
+# Scrape the Velero server (added 2026-12-02). The chart's ServiceMonitor is off by default, and with
+# `autodetect: true` it also requires .Capabilities to list monitoring.coreos.com/v1 - which CI's offline
+# render never does, so `enabled: true` alone still renders nothing. Until now nothing
+# scraped :8085 - every alert on velero_backup_* (VeleroBackupFailed, VeleroBackupPartiallyFailed,
+# VeleroBackupMissing) matched no series and could never fire. Rule #30. The kps rules carry an
+# absent() guard on velero_backup_last_successful_timestamp so this cannot go quiet again.
+metrics:
+  serviceMonitor:
+    enabled: true
+    autodetect: false
+    # Kustomize >= 5.8 does not namespace helm output; without this the namespace guard fails CI.
+    namespace: velero
