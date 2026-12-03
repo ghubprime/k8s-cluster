@@ -17,3 +17,13 @@ helmCharts:
     valuesFile: values-scots-lab.yaml
 patches:
   - path: dashboard-patch.yaml
+  # The chart hardcodes ttlSecondsAfterFinished: 60 on this PreSync hook Job. If the controller does
+  # not observe completion within that minute, the Job is garbage-collected and the sync waits
+  # forever for a hook that no longer exists (hit 2026-12-02, 3.1.9 -> 3.2.6). Without the TTL the
+  # finished Job stays until the next sync deletes it (helm before-hook-creation -> BeforeHookCreation).
+  - target:
+      kind: Job
+      name: argo-cd-argocd-redis-secret-init
+    patch: |-
+      - op: remove
+        path: /spec/ttlSecondsAfterFinished
