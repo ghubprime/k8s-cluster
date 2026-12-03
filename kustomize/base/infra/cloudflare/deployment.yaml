@@ -25,13 +25,35 @@ spec:
             app: cloudflare-tunnel
       containers:
       - name: cloudflared
-        image: cloudflare/cloudflared:2025.4.0
+        image: cloudflare/cloudflared:2026.11.2
         imagePullPolicy: IfNotPresent
         command:
         - cloudflared
         - tunnel
         - --no-autoupdate
+        # 2026.4.0 changed the default from 4 to auto (resolver order). Pin the behaviour we have
+        # always run with; switching to IPv6/auto is a separate, deliberate decision.
+        - --edge-ip-version
+        - "4"
+        # Fixed metrics port (default is the first free of 20241-20245) so the probe can target it.
+        # /ready returns 200 only once this connector has at least one live edge connection.
+        - --metrics
+        - 0.0.0.0:2000
         - run
+        ports:
+        - name: metrics
+          containerPort: 2000
+          protocol: TCP
+        # Without this a new pod counted as Ready before registering with the edge, so a rollout
+        # could retire a working connector for one that had not connected yet. All external
+        # access rides this tunnel.
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: metrics
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 3
         env:
         - name: TUNNEL_TOKEN
           valueFrom:
