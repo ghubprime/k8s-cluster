@@ -28,7 +28,7 @@ spec:
             #                                          risk is real, not theoretical
             #   alpine/k8s:1.36.1                   -> verified in-cluster: SHELL_OK CURL_OK
             #                                          KUBECTL_OK WC_OK, and matches K8s v1.36.1
-            image: docker.io/alpine/k8s:1.36.1
+            image: docker.io/alpine/k8s:1.36.7
             imagePullPolicy: IfNotPresent # Prevent Docker Hub rate-limiting and ImagePullBackOff during scheduled executions
             command: ["/bin/sh", "-c"]
             args:
