@@ -74,22 +74,25 @@ alloy:
         }
       }
 
+# Collector resources. Until 2026-12-02 `resources:` and `mounts:` sat at the top level, where the
+# alloy chart ignores them: the collector ran with no requests or limits, and no /var/log mount was
+# ever made (self-hosted-apps-deployment finding 9). The varlog mount is deliberately NOT added:
+# `loki.source.kubernetes` tails container logs through the Kubernetes API, not from files, so a
+# /var/log hostPath would be an unused privilege (the `__path__` relabel rule above is inert too).
+# Sized from Prometheus, 7 days to 2026-12-03: steady ~175 MiB per pod, peaks 720 MiB and 0.46 cores
+# (log catch-up after restarts). The old never-applied 256Mi limit would have OOM-killed the log
+# collector at its busiest. No CPU limit, same as Prometheus: throttling a collector loses logs.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      memory: 768Mi
+
 # Deploy as DaemonSet to collect logs from all nodes
 controller:
   type: daemonset
 
-# Resource limits for the collector
-resources:
-  requests:
-    cpu: 50m
-    memory: 64Mi
-  limits:
-    cpu: 200m
-    memory: 256Mi
-
-# Mount host log paths for reading container logs
-mounts:
-  varlog: true
 
 # ServiceMonitor for Prometheus to scrape Alloy metrics
 serviceMonitor:
