@@ -8,7 +8,6 @@ spec:
     kind: NetworkAttachmentDefinition
     plural: network-attachment-definitions
     shortNames:
-    - nad
     - net-attach-def
     singular: network-attachment-definition
   scope: Namespaced
@@ -74,15 +73,6 @@ rules:
   - list
   - update
   - watch
-- apiGroups:
-  - resource.k8s.io
-  resources:
-  - resourceclaims
-  - resourceclaims/status
-  - resourceslices
-  verbs:
-  - get
-  - list
 - apiGroups:
   - ""
   - events.k8s.io
@@ -175,7 +165,7 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: spec.nodeName
-        image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2-thick
+        image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.2.2-thick
         lifecycle:
           preStop:
             exec:
@@ -221,7 +211,7 @@ spec:
         - /bin/sh
         - -c
         - chattr -f -i /host/etc/cni/net.d/00-multus.conf || exit 0
-        image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2-thick
+        image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.2.2-thick
         name: remove-multusconf-persistence
         resources:
           requests:
@@ -238,7 +228,7 @@ spec:
         - -c
         - cp -f /usr/src/multus-cni/bin/multus-shim /host/opt/cni/bin/multus-shim
           && cp -f /usr/src/multus-cni/bin/passthru /host/opt/cni/bin/passthru
-        image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.3.2-thick
+        image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.2.2-thick
         name: install-multus-binary
         resources:
           requests:
@@ -262,7 +252,7 @@ spec:
           name: cnibin
       priorityClassName: system-node-critical
       serviceAccountName: multus
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: 10
       tolerations:
       - effect: NoSchedule
         operator: Exists
