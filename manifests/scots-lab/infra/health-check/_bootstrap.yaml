@@ -57,7 +57,7 @@ spec:
             command:
             - /bin/sh
             - -c
-            image: docker.io/alpine/k8s:1.36.1
+            image: docker.io/alpine/k8s:1.36.7
             imagePullPolicy: IfNotPresent
             name: check
           restartPolicy: Never
