@@ -26914,7 +26914,6 @@ spec:
       priorityClassName: homelab-critical
       restartPolicy: OnFailure
       serviceAccountName: argo-cd-argocd-redis-secret-init
-  ttlSecondsAfterFinished: 60
 ---
 apiVersion: batch/v1
 kind: Job
