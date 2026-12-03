@@ -19,7 +19,6 @@ spec:
     singular: network-attachment-definition
     kind: NetworkAttachmentDefinition
     shortNames:
-      - nad
       - net-attach-def
   versions:
     - name: v1
@@ -73,15 +72,6 @@ rules:
       - list
       - update
       - watch
-  - apiGroups:
-      - "resource.k8s.io"
-    resources:
-      - resourceclaims
-      - resourceclaims/status
-      - resourceslices
-    verbs:
-      - get
-      - list
   - apiGroups:
       - ""
       - events.k8s.io
@@ -162,7 +152,6 @@ spec:
         - operator: Exists
           effect: NoExecute
       serviceAccountName: multus
-      priorityClassName: system-node-critical
       containers:
         - name: kube-multus
           image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot-thick
@@ -214,11 +203,9 @@ spec:
         - name: install-multus-binary
           image: ghcr.io/k8snetworkplumbingwg/multus-cni:snapshot-thick
           command:
-            - "/usr/src/multus-cni/bin/install_multus"
-            - "-d"
-            - "/host/opt/cni/bin"
-            - "-t"
-            - "thick"
+            - "sh"
+            - "-c"
+            - "cp /usr/src/multus-cni/bin/multus-shim /host/opt/cni/bin/multus-shim && cp /usr/src/multus-cni/bin/passthru /host/opt/cni/bin/passthru"
           resources:
             requests:
               cpu: "10m"
@@ -230,7 +217,7 @@ spec:
             - name: cnibin
               mountPath: /host/opt/cni/bin
               mountPropagation: Bidirectional
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: 10
       volumes:
         - name: cni
           hostPath:
