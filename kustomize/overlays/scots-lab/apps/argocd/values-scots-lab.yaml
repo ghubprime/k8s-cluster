@@ -4,6 +4,11 @@ dex:
 # GitOps control plane from node eviction (repo-server was evicted 2026-06-05)
 global:
   priorityClassName: homelab-critical
+  # Chart 10 turns NetworkPolicies on by default (decision D7, upgrade-plan-2026-11). Ingress to
+  # argocd is already governed by kustomize/base/apps/argocd/network-policies.yaml (deny-all +
+  # allow-internal + allow-apiserver); the chart's set is allow-only and would merely overlap.
+  networkPolicy:
+    create: false
 notifications:
   enabled: false
 applicationSet:
