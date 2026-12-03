@@ -147,6 +147,7 @@ metadata:
   name: kube-multus-ds
   namespace: kube-system
 spec:
+  minReadySeconds: 30
   selector:
     matchLabels:
       name: multus
@@ -172,7 +173,8 @@ spec:
               command:
               - /bin/sh
               - -c
-              - chattr -f +i /host/etc/cni/net.d/00-multus.conf || exit 0
+              - '[ ! -e /host/etc/cni/net.d/00-multus.conf ] || /cni-tools/busybox
+                chattr +i /host/etc/cni/net.d/00-multus.conf'
         name: kube-multus
         securityContext:
           privileged: true
@@ -180,6 +182,8 @@ spec:
         volumeMounts:
         - mountPath: /tmp/multus
           name: multus-cni-config
+        - mountPath: /cni-tools
+          name: cni-tools
         - mountPath: /host/etc/cni/net.d
           name: cni
         - mountPath: /opt/cni/bin
@@ -210,8 +214,12 @@ spec:
       - command:
         - /bin/sh
         - -c
-        - chattr -f -i /host/etc/cni/net.d/00-multus.conf || exit 0
-        image: ghcr.io/k8snetworkplumbingwg/multus-cni:v4.2.2-thick
+        - |
+          set -e
+          cp /bin/busybox /cni-tools/busybox
+          f=/host/etc/cni/net.d/00-multus.conf
+          if [ -e "$f" ]; then lsattr "$f"; chattr -i "$f"; lsattr "$f"; else echo "$f absent"; fi
+        image: docker.io/library/busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
         name: remove-multusconf-persistence
         resources:
           requests:
@@ -223,6 +231,8 @@ spec:
         volumeMounts:
         - mountPath: /host/etc/cni/net.d
           name: cni
+        - mountPath: /cni-tools
+          name: cni-tools
       - command:
         - sh
         - -c
@@ -259,6 +269,8 @@ spec:
       - effect: NoExecute
         operator: Exists
       volumes:
+      - emptyDir: {}
+        name: cni-tools
       - configMap:
           items:
           - key: 00-multus.conf
