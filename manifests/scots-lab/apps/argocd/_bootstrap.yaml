@@ -422,12 +422,12 @@ spec:
                               apply common labels to resource selectors or not
                             type: boolean
                           namePrefix:
-                            description: NamePrefix is a prefix appended to resources
-                              for Kustomize apps
+                            description: NamePrefix overrides the namePrefix in the
+                              kustomization.yaml for Kustomize apps
                             type: string
                           nameSuffix:
-                            description: NameSuffix is a suffix appended to resources
-                              for Kustomize apps
+                            description: NameSuffix overrides the nameSuffix in the
+                              kustomization.yaml for Kustomize apps
                             type: string
                           namespace:
                             description: Namespace sets the namespace that Kustomize
@@ -811,12 +811,12 @@ spec:
                                 to apply common labels to resource selectors or not
                               type: boolean
                             namePrefix:
-                              description: NamePrefix is a prefix appended to resources
-                                for Kustomize apps
+                              description: NamePrefix overrides the namePrefix in
+                                the kustomization.yaml for Kustomize apps
                               type: string
                             nameSuffix:
-                              description: NameSuffix is a suffix appended to resources
-                                for Kustomize apps
+                              description: NameSuffix overrides the nameSuffix in
+                                the kustomization.yaml for Kustomize apps
                               type: string
                             namespace:
                               description: Namespace sets the namespace that Kustomize
@@ -1310,11 +1310,11 @@ spec:
                           common labels to resource selectors or not
                         type: boolean
                       namePrefix:
-                        description: NamePrefix is a prefix appended to resources
+                        description: NamePrefix overrides the namePrefix in the kustomization.yaml
                           for Kustomize apps
                         type: string
                       nameSuffix:
-                        description: NameSuffix is a suffix appended to resources
+                        description: NameSuffix overrides the nameSuffix in the kustomization.yaml
                           for Kustomize apps
                         type: string
                       namespace:
@@ -1687,12 +1687,12 @@ spec:
                               apply common labels to resource selectors or not
                             type: boolean
                           namePrefix:
-                            description: NamePrefix is a prefix appended to resources
-                              for Kustomize apps
+                            description: NamePrefix overrides the namePrefix in the
+                              kustomization.yaml for Kustomize apps
                             type: string
                           nameSuffix:
-                            description: NameSuffix is a suffix appended to resources
-                              for Kustomize apps
+                            description: NameSuffix overrides the nameSuffix in the
+                              kustomization.yaml for Kustomize apps
                             type: string
                           namespace:
                             description: Namespace sets the namespace that Kustomize
@@ -2098,12 +2098,12 @@ spec:
                             common labels to resource selectors or not
                           type: boolean
                         namePrefix:
-                          description: NamePrefix is a prefix appended to resources
-                            for Kustomize apps
+                          description: NamePrefix overrides the namePrefix in the
+                            kustomization.yaml for Kustomize apps
                           type: string
                         nameSuffix:
-                          description: NameSuffix is a suffix appended to resources
-                            for Kustomize apps
+                          description: NameSuffix overrides the nameSuffix in the
+                            kustomization.yaml for Kustomize apps
                           type: string
                         namespace:
                           description: Namespace sets the namespace that Kustomize
@@ -2657,12 +2657,12 @@ spec:
                                 to apply common labels to resource selectors or not
                               type: boolean
                             namePrefix:
-                              description: NamePrefix is a prefix appended to resources
-                                for Kustomize apps
+                              description: NamePrefix overrides the namePrefix in
+                                the kustomization.yaml for Kustomize apps
                               type: string
                             nameSuffix:
-                              description: NameSuffix is a suffix appended to resources
-                                for Kustomize apps
+                              description: NameSuffix overrides the nameSuffix in
+                                the kustomization.yaml for Kustomize apps
                               type: string
                             namespace:
                               description: Namespace sets the namespace that Kustomize
@@ -3050,12 +3050,12 @@ spec:
                                   not
                                 type: boolean
                               namePrefix:
-                                description: NamePrefix is a prefix appended to resources
-                                  for Kustomize apps
+                                description: NamePrefix overrides the namePrefix in
+                                  the kustomization.yaml for Kustomize apps
                                 type: string
                               nameSuffix:
-                                description: NameSuffix is a suffix appended to resources
-                                  for Kustomize apps
+                                description: NameSuffix overrides the nameSuffix in
+                                  the kustomization.yaml for Kustomize apps
                                 type: string
                               namespace:
                                 description: Namespace sets the namespace that Kustomize
@@ -3202,6 +3202,7 @@ spec:
               observedAt:
                 description: |-
                   ObservedAt indicates when the application state was updated without querying latest git state
+
                   Deprecated: controller no longer updates ObservedAt field
                 format: date-time
                 type: string
@@ -3598,12 +3599,12 @@ spec:
                                       or not
                                     type: boolean
                                   namePrefix:
-                                    description: NamePrefix is a prefix appended to
-                                      resources for Kustomize apps
+                                    description: NamePrefix overrides the namePrefix
+                                      in the kustomization.yaml for Kustomize apps
                                     type: string
                                   nameSuffix:
-                                    description: NameSuffix is a suffix appended to
-                                      resources for Kustomize apps
+                                    description: NameSuffix overrides the nameSuffix
+                                      in the kustomization.yaml for Kustomize apps
                                     type: string
                                   namespace:
                                     description: Namespace sets the namespace that
@@ -4011,12 +4012,12 @@ spec:
                                         selectors or not
                                       type: boolean
                                     namePrefix:
-                                      description: NamePrefix is a prefix appended
-                                        to resources for Kustomize apps
+                                      description: NamePrefix overrides the namePrefix
+                                        in the kustomization.yaml for Kustomize apps
                                       type: string
                                     nameSuffix:
-                                      description: NameSuffix is a suffix appended
-                                        to resources for Kustomize apps
+                                      description: NameSuffix overrides the nameSuffix
+                                        in the kustomization.yaml for Kustomize apps
                                       type: string
                                     namespace:
                                       description: Namespace sets the namespace that
@@ -4541,12 +4542,12 @@ spec:
                                   not
                                 type: boolean
                               namePrefix:
-                                description: NamePrefix is a prefix appended to resources
-                                  for Kustomize apps
+                                description: NamePrefix overrides the namePrefix in
+                                  the kustomization.yaml for Kustomize apps
                                 type: string
                               nameSuffix:
-                                description: NameSuffix is a suffix appended to resources
-                                  for Kustomize apps
+                                description: NameSuffix overrides the nameSuffix in
+                                  the kustomization.yaml for Kustomize apps
                                 type: string
                               namespace:
                                 description: Namespace sets the namespace that Kustomize
@@ -4945,12 +4946,12 @@ spec:
                                     not
                                   type: boolean
                                 namePrefix:
-                                  description: NamePrefix is a prefix appended to
-                                    resources for Kustomize apps
+                                  description: NamePrefix overrides the namePrefix
+                                    in the kustomization.yaml for Kustomize apps
                                   type: string
                                 nameSuffix:
-                                  description: NameSuffix is a suffix appended to
-                                    resources for Kustomize apps
+                                  description: NameSuffix overrides the nameSuffix
+                                    in the kustomization.yaml for Kustomize apps
                                   type: string
                                 namespace:
                                   description: Namespace sets the namespace that Kustomize
@@ -5470,12 +5471,12 @@ spec:
                                       or not
                                     type: boolean
                                   namePrefix:
-                                    description: NamePrefix is a prefix appended to
-                                      resources for Kustomize apps
+                                    description: NamePrefix overrides the namePrefix
+                                      in the kustomization.yaml for Kustomize apps
                                     type: string
                                   nameSuffix:
-                                    description: NameSuffix is a suffix appended to
-                                      resources for Kustomize apps
+                                    description: NameSuffix overrides the nameSuffix
+                                      in the kustomization.yaml for Kustomize apps
                                     type: string
                                   namespace:
                                     description: Namespace sets the namespace that
@@ -5923,12 +5924,12 @@ spec:
                                       or not
                                     type: boolean
                                   namePrefix:
-                                    description: NamePrefix is a prefix appended to
-                                      resources for Kustomize apps
+                                    description: NamePrefix overrides the namePrefix
+                                      in the kustomization.yaml for Kustomize apps
                                     type: string
                                   nameSuffix:
-                                    description: NameSuffix is a suffix appended to
-                                      resources for Kustomize apps
+                                    description: NameSuffix overrides the nameSuffix
+                                      in the kustomization.yaml for Kustomize apps
                                     type: string
                                   namespace:
                                     description: Namespace sets the namespace that
@@ -6436,12 +6437,12 @@ spec:
                                   not
                                 type: boolean
                               namePrefix:
-                                description: NamePrefix is a prefix appended to resources
-                                  for Kustomize apps
+                                description: NamePrefix overrides the namePrefix in
+                                  the kustomization.yaml for Kustomize apps
                                 type: string
                               nameSuffix:
-                                description: NameSuffix is a suffix appended to resources
-                                  for Kustomize apps
+                                description: NameSuffix overrides the nameSuffix in
+                                  the kustomization.yaml for Kustomize apps
                                 type: string
                               namespace:
                                 description: Namespace sets the namespace that Kustomize
@@ -6840,12 +6841,12 @@ spec:
                                     not
                                   type: boolean
                                 namePrefix:
-                                  description: NamePrefix is a prefix appended to
-                                    resources for Kustomize apps
+                                  description: NamePrefix overrides the namePrefix
+                                    in the kustomization.yaml for Kustomize apps
                                   type: string
                                 nameSuffix:
-                                  description: NameSuffix is a suffix appended to
-                                    resources for Kustomize apps
+                                  description: NameSuffix overrides the nameSuffix
+                                    in the kustomization.yaml for Kustomize apps
                                   type: string
                                 namespace:
                                   description: Namespace sets the namespace that Kustomize
@@ -30133,6 +30134,16 @@ spec:
                   - type
                   type: object
                 type: array
+              health:
+                properties:
+                  lastTransitionTime:
+                    format: date-time
+                    type: string
+                  message:
+                    type: string
+                  status:
+                    type: string
+                type: object
               resources:
                 items:
                   properties:
@@ -30573,8 +30584,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-redis-secret-init
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-redis-secret-init
   namespace: argocd
 ---
@@ -30588,8 +30599,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-repo-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-repo-server
   namespace: argocd
 ---
@@ -30603,8 +30614,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-application-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-application-controller
   namespace: argocd
 ---
@@ -30618,8 +30629,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-applicationset-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-applicationset-controller
   namespace: argocd
 ---
@@ -30633,8 +30644,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-server
   namespace: argocd
 ---
@@ -30647,8 +30658,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-application-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-application-controller
   namespace: argocd
 rules:
@@ -30700,8 +30711,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-applicationset-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-applicationset-controller
   namespace: argocd
 rules:
@@ -30803,8 +30814,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-redis-secret-init
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-redis-secret-init
   namespace: argocd
 rules:
@@ -30832,8 +30843,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-repo-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-repo-server
   namespace: argocd
 rules: null
@@ -30847,8 +30858,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-server
   namespace: argocd
 rules:
@@ -30896,8 +30907,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-application-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-application-controller
 rules:
 - apiGroups:
@@ -30920,8 +30931,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-server
 rules:
 - apiGroups:
@@ -30978,8 +30989,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-application-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-application-controller
   namespace: argocd
 roleRef:
@@ -31000,8 +31011,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-applicationset-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-applicationset-controller
   namespace: argocd
 roleRef:
@@ -31025,8 +31036,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-redis-secret-init
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-redis-secret-init
   namespace: argocd
 roleRef:
@@ -31036,6 +31047,7 @@ roleRef:
 subjects:
 - kind: ServiceAccount
   name: argo-cd-argocd-redis-secret-init
+  namespace: argocd
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -31046,8 +31058,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-repo-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-repo-server
   namespace: argocd
 roleRef:
@@ -31068,8 +31080,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-server
   namespace: argocd
 roleRef:
@@ -31090,8 +31102,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-application-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-application-controller
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -31111,8 +31123,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-server
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -31159,8 +31171,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-redis
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-redis-health-configmap
   namespace: argocd
 ---
@@ -31300,8 +31312,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-cm
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-cm
   namespace: argocd
 ---
@@ -31333,8 +31345,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-cmd-params-cm
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-cmd-params-cm
   namespace: argocd
 ---
@@ -31346,8 +31358,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-gpg-keys-cm
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-gpg-keys-cm
   namespace: argocd
 ---
@@ -31371,8 +31383,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-rbac-cm
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-rbac-cm
   namespace: argocd
 ---
@@ -31400,8 +31412,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-ssh-known-hosts-cm
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-ssh-known-hosts-cm
   namespace: argocd
 ---
@@ -31413,8 +31425,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-tls-certs-cm
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-tls-certs-cm
   namespace: argocd
 ---
@@ -31427,8 +31439,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-secret
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argocd-secret
   namespace: argocd
 type: Opaque
@@ -31442,8 +31454,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-applicationset-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-applicationset-controller
   namespace: argocd
 spec:
@@ -31465,8 +31477,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-redis
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-redis
   namespace: argocd
 spec:
@@ -31487,8 +31499,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-repo-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-repo-server
   namespace: argocd
 spec:
@@ -31515,8 +31527,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-server
   namespace: argocd
 spec:
@@ -31544,8 +31556,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-applicationset-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-applicationset-controller
   namespace: argocd
 spec:
@@ -31558,15 +31570,15 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cmd-params: 6d4010f76ce09a49a4992e0147212948bfe1a96ba3854b666f8d6d0d74bc5555
+        checksum/cmd-params: da229f3789e48f9caea5abcad9a1e9a90c1e6421304e74aa58f3c095fa98bff2
       labels:
         app.kubernetes.io/component: applicationset-controller
         app.kubernetes.io/instance: argo-cd
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: argocd-applicationset-controller
         app.kubernetes.io/part-of: argocd
-        app.kubernetes.io/version: v3.3.9
-        helm.sh/chart: argo-cd-9.5.11
+        app.kubernetes.io/version: v3.4.6
+        helm.sh/chart: argo-cd-10.2.2
     spec:
       affinity:
         podAntiAffinity:
@@ -31751,7 +31763,7 @@ spec:
               key: applicationsetcontroller.status.max.resources.count
               name: argocd-cmd-params-cm
               optional: true
-        image: quay.io/argoproj/argocd:v3.3.9
+        image: quay.io/argoproj/argocd:v3.4.6
         imagePullPolicy: IfNotPresent
         name: applicationset-controller
         ports:
@@ -31843,8 +31855,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-redis
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-redis
   namespace: argocd
 spec:
@@ -31861,8 +31873,8 @@ spec:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: argocd-redis
         app.kubernetes.io/part-of: argocd
-        app.kubernetes.io/version: v3.3.9
-        helm.sh/chart: argo-cd-9.5.11
+        app.kubernetes.io/version: v3.4.6
+        helm.sh/chart: argo-cd-10.2.2
     spec:
       affinity:
         podAntiAffinity:
@@ -31936,8 +31948,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-repo-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-repo-server
   namespace: argocd
 spec:
@@ -31950,16 +31962,16 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: c47a42658b26864ae43e6f8d8f25a1484cd64b941afee7c842e2f41bf5c4d63d
-        checksum/cmd-params: 6d4010f76ce09a49a4992e0147212948bfe1a96ba3854b666f8d6d0d74bc5555
+        checksum/cm: c9f9009e19bcf521751849be097c5c6af7f8ed470a9d9ec94d64bfae91976ce1
+        checksum/cmd-params: da229f3789e48f9caea5abcad9a1e9a90c1e6421304e74aa58f3c095fa98bff2
       labels:
         app.kubernetes.io/component: repo-server
         app.kubernetes.io/instance: argo-cd
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: argocd-repo-server
         app.kubernetes.io/part-of: argocd
-        app.kubernetes.io/version: v3.3.9
-        helm.sh/chart: argo-cd-9.5.11
+        app.kubernetes.io/version: v3.4.6
+        helm.sh/chart: argo-cd-10.2.2
     spec:
       affinity:
         podAntiAffinity:
@@ -32237,7 +32249,7 @@ spec:
           value: /helm-working-dir
         - name: HELM_DATA_HOME
           value: /helm-working-dir
-        image: quay.io/argoproj/argocd:v3.3.9
+        image: quay.io/argoproj/argocd:v3.4.6
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -32306,7 +32318,7 @@ spec:
         command:
         - sh
         - -c
-        image: quay.io/argoproj/argocd:v3.3.9
+        image: quay.io/argoproj/argocd:v3.4.6
         imagePullPolicy: IfNotPresent
         name: copyutil
         resources:
@@ -32374,8 +32386,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-server
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-server
   namespace: argocd
 spec:
@@ -32388,16 +32400,16 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: c47a42658b26864ae43e6f8d8f25a1484cd64b941afee7c842e2f41bf5c4d63d
-        checksum/cmd-params: 6d4010f76ce09a49a4992e0147212948bfe1a96ba3854b666f8d6d0d74bc5555
+        checksum/cm: c9f9009e19bcf521751849be097c5c6af7f8ed470a9d9ec94d64bfae91976ce1
+        checksum/cmd-params: da229f3789e48f9caea5abcad9a1e9a90c1e6421304e74aa58f3c095fa98bff2
       labels:
         app.kubernetes.io/component: server
         app.kubernetes.io/instance: argo-cd
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: argocd-server
         app.kubernetes.io/part-of: argocd
-        app.kubernetes.io/version: v3.3.9
-        helm.sh/chart: argo-cd-9.5.11
+        app.kubernetes.io/version: v3.4.6
+        helm.sh/chart: argo-cd-10.2.2
     spec:
       affinity:
         podAntiAffinity:
@@ -32724,7 +32736,7 @@ spec:
               key: server.sync.replace.allowed
               name: argocd-cmd-params-cm
               optional: true
-        image: quay.io/argoproj/argocd:v3.3.9
+        image: quay.io/argoproj/argocd:v3.4.6
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -32843,8 +32855,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-application-controller
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-application-controller
   namespace: argocd
 spec:
@@ -32858,16 +32870,16 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: c47a42658b26864ae43e6f8d8f25a1484cd64b941afee7c842e2f41bf5c4d63d
-        checksum/cmd-params: 6d4010f76ce09a49a4992e0147212948bfe1a96ba3854b666f8d6d0d74bc5555
+        checksum/cm: c9f9009e19bcf521751849be097c5c6af7f8ed470a9d9ec94d64bfae91976ce1
+        checksum/cmd-params: da229f3789e48f9caea5abcad9a1e9a90c1e6421304e74aa58f3c095fa98bff2
       labels:
         app.kubernetes.io/component: application-controller
         app.kubernetes.io/instance: argo-cd
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: argocd-application-controller
         app.kubernetes.io/part-of: argocd
-        app.kubernetes.io/version: v3.3.9
-        helm.sh/chart: argo-cd-9.5.11
+        app.kubernetes.io/version: v3.4.6
+        helm.sh/chart: argo-cd-10.2.2
     spec:
       affinity:
         podAntiAffinity:
@@ -33166,7 +33178,7 @@ spec:
               optional: true
         - name: KUBECACHEDIR
           value: /tmp/kubecache
-        image: quay.io/argoproj/argocd:v3.3.9
+        image: quay.io/argoproj/argocd:v3.4.6
         imagePullPolicy: IfNotPresent
         name: application-controller
         ports:
@@ -33261,8 +33273,8 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: argocd-redis-secret-init
     app.kubernetes.io/part-of: argocd
-    app.kubernetes.io/version: v3.3.9
-    helm.sh/chart: argo-cd-9.5.11
+    app.kubernetes.io/version: v3.4.6
+    helm.sh/chart: argo-cd-10.2.2
   name: argo-cd-argocd-redis-secret-init
   namespace: argocd
 spec:
@@ -33274,8 +33286,8 @@ spec:
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: argocd-redis-secret-init
         app.kubernetes.io/part-of: argocd
-        app.kubernetes.io/version: v3.3.9
-        helm.sh/chart: argo-cd-9.5.11
+        app.kubernetes.io/version: v3.4.6
+        helm.sh/chart: argo-cd-10.2.2
     spec:
       affinity:
         podAntiAffinity:
@@ -33291,7 +33303,7 @@ spec:
         - argocd
         - admin
         - redis-initial-password
-        image: quay.io/argoproj/argocd:v3.3.9
+        image: quay.io/argoproj/argocd:v3.4.6
         imagePullPolicy: IfNotPresent
         name: secret-init
         resources: {}
