@@ -60,6 +60,18 @@ configs:
         - '.spec.volumeClaimTemplates[]?.spec.volumeMode'
         - '.spec.volumeClaimTemplates[]?.spec.accessModes'
         - '.spec.volumeClaimTemplates[]?.spec.resources'
+    # Argo CD 3.6 added a built-in velero.io/Backup health check (PartiallyFailed/Failed -> Degraded).
+    # Velero copies the Schedule's tracking-id onto every Backup it creates, so all retained Backups
+    # (up to 90 days of history) count toward velero-scots-lab's health: 47 old PartiallyFailed
+    # backups held the app Degraded until 2027-03 regardless of current runs. Backup outcomes are
+    # alerted on by the VeleroBackup* PrometheusRules (edge-triggered failure/partial-failure,
+    # last-success staleness, repository health); here a Backup only reports its phase.
+    resource.customizations.health.velero.io_Backup: |
+      hs = { status = "Healthy", message = "phase unknown" }
+      if obj.status ~= nil and obj.status.phase ~= nil then
+        hs.message = obj.status.phase
+      end
+      return hs
     oidc.config: |
       name: Keycloak
       issuer: https://auth.srbii.com/realms/homelab
