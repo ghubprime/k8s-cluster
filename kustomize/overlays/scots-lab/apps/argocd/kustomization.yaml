@@ -4,7 +4,6 @@ resources:
   - ../../../../base/apps/argocd/
   - sealed-oidc-secret.yaml
   - argocd-pdb.yaml
-  - emergency-unban.yaml
   - httproute.yaml
 namespace: argocd
 helmCharts:
