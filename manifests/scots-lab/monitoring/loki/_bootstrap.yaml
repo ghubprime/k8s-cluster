@@ -30,8 +30,8 @@ metadata:
   labels:
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki
   namespace: loki
 ---
@@ -43,8 +43,8 @@ metadata:
     app.kubernetes.io/component: memcached
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki-memcached
   namespace: loki
 ---
@@ -181,8 +181,8 @@ metadata:
   labels:
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki-clusterrole
 rules:
 - apiGroups:
@@ -222,8 +222,8 @@ metadata:
   labels:
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki-clusterrolebinding
 roleRef:
   apiGroup: rbac.authorization.k8s.io
@@ -365,7 +365,6 @@ data:
       volume_enabled: true
     memberlist:
       abort_if_cluster_join_fails: true
-      advertise_addr: ${HASH_RING_INSTANCE_ADDR}
       advertise_port: 7946
       bind_port: 7946
       join_members:
@@ -428,8 +427,8 @@ metadata:
   labels:
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki
   namespace: loki
 ---
@@ -442,8 +441,8 @@ metadata:
   labels:
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki-runtime
   namespace: loki
 ---
@@ -479,8 +478,8 @@ metadata:
     app.kubernetes.io/component: single-binary
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki
   namespace: loki
 spec:
@@ -511,8 +510,8 @@ metadata:
     app.kubernetes.io/component: single-binary
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
     prometheus.io/service-monitor: "false"
     variant: headless
   name: loki-headless
@@ -545,8 +544,8 @@ metadata:
   labels:
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki-memberlist
   namespace: loki
 spec:
@@ -569,15 +568,11 @@ metadata:
     app.kubernetes.io/component: single-binary
     app.kubernetes.io/instance: loki
     app.kubernetes.io/name: loki
-    app.kubernetes.io/part-of: memberlist
-    app.kubernetes.io/version: 3.7.1
-    helm.sh/chart: loki-13.1.2
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
   name: loki
   namespace: loki
 spec:
-  persistentVolumeClaimRetentionPolicy:
-    whenDeleted: Delete
-    whenScaled: Delete
   podManagementPolicy: Parallel
   replicas: 1
   revisionHistoryLimit: 10
@@ -590,7 +585,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: ad2d8dec2ac4cadc789a14698faef46b9d3905e6061bb622d4fef60377719c83
+        checksum/config: d58a1f9ed4dd548ecb7464ae6a10de23f65725e42f6f8230e7c93d844421c0eb
         kubectl.kubernetes.io/default-container: loki
         storage/size: 20Gi
       labels:
@@ -598,8 +593,6 @@ spec:
         app.kubernetes.io/instance: loki
         app.kubernetes.io/name: loki
         app.kubernetes.io/part-of: memberlist
-        app.kubernetes.io/version: 3.7.1
-        helm.sh/chart: loki-13.1.2
     spec:
       affinity:
         podAntiAffinity:
@@ -615,17 +608,18 @@ spec:
       - args:
         - -config.file=/etc/loki/config/config.yaml
         - -config.expand-env=true
+        - -memberlist.advertise-addr=$(POD_IP)
         - -target=all
         env:
         - name: GOMEMLIMIT
           value: 870MiB
         - name: GOGC
           value: "80"
-        - name: HASH_RING_INSTANCE_ADDR
+        - name: POD_IP
           valueFrom:
             fieldRef:
               fieldPath: status.podIP
-        image: docker.io/grafana/loki:3.7.1
+        image: docker.io/grafana/loki:3.7.11
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 10
@@ -698,7 +692,7 @@ spec:
           value: INFO
         - name: HEALTH_PORT
           value: "8080"
-        image: docker.io/kiwigrid/k8s-sidecar:2.6.0
+        image: docker.io/kiwigrid/k8s-sidecar:2.14.3
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 3
@@ -882,3 +876,38 @@ spec:
     matchLabels:
       app.kubernetes.io/instance: alloy
       app.kubernetes.io/name: alloy
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    app.kubernetes.io/instance: loki
+    app.kubernetes.io/name: loki
+    app.kubernetes.io/version: 3.7.11
+    helm.sh/chart: loki-21.6.5
+  name: loki
+  namespace: loki
+spec:
+  endpoints:
+  - interval: 15s
+    path: /metrics
+    port: http-metrics
+    relabelings:
+    - action: replace
+      replacement: loki/$1
+      sourceLabels:
+      - job
+      targetLabel: job
+    - action: replace
+      replacement: loki
+      targetLabel: app_instance
+    scheme: http
+  selector:
+    matchExpressions:
+    - key: prometheus.io/service-monitor
+      operator: NotIn
+      values:
+      - "false"
+    matchLabels:
+      app.kubernetes.io/instance: loki
+      app.kubernetes.io/name: loki
