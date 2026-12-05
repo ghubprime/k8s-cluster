@@ -293,15 +293,6 @@ argocdApplications:
         jqPathExpressions:
           - .spec.volumeClaimTemplates[]?.apiVersion
           - .spec.volumeClaimTemplates[]?.kind
-  adguard-home:
-    repoURL: https://github.com/ghubprime/homelab-apps.git
-    disableAutomated: false
-    disable: false
-    name: adguard-home
-    namespace: adguard-home
-    appCategory: apps
-    syncWave: "2"
-    description: Network-wide DNS ad/tracker blocker
   netbootxyz:
     repoURL: https://github.com/ghubprime/homelab-apps.git
     disableAutomated: false
@@ -482,4 +473,4 @@ argocdApplications:
     appCategory: apps
     syncWave: "3"
     description: Google Drive backup replication via rclone (R2 mirror + PVC snapshots)
-
+
