@@ -30,10 +30,21 @@ agent:
     limits:
       cpu: 500m
       memory: 256Mi
+  # Only the Envoy proxy pod, whose access log (ListenerPolicy kgateway-http-access-log, nginx
+  # "combined" format) is the one place every public request is recorded. Was `kgateway-*` with
+  # `program: kgateway`: no parser matches that program, and the pods logged no requests anyway,
+  # so detection was blind (known-issues 2026-12-03). /var/log/containers entries are symlinks,
+  # hence poll_without_inotify so rotation is followed.
   acquisition:
     - namespace: kgateway-system
-      podName: kgateway-*
-      program: kgateway
+      podName: kgateway-http-*
+      program: nginx
+      poll_without_inotify: true
+  env:
+    # nginx = parser + base http scenarios (probing, crawlers, path traversal, ...); http-cve adds
+    # known-exploit signatures. Installed from the hub at agent start.
+    - name: COLLECTIONS
+      value: "crowdsecurity/nginx crowdsecurity/http-cve"
 
 lapi:
   # Ensure CrowdSec LAPI survives eviction during disk pressure events
@@ -47,9 +58,8 @@ lapi:
     limits:
       cpu: 500m
       memory: 512Mi
-  env:
-    - name: BOUNCER_KEY_KUBERNETES
-      value: "kubernetes-bouncer-static-key"
+  # BOUNCER_KEY_KUBERNETES (a plaintext static key) removed 2026-12-05 with its bouncer
+  # registration: the kubernetes bouncer itself was removed 2026-08-11.
 
 config:
   capi_whitelists.yaml: |

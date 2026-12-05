@@ -1,0 +1,36 @@
+# Envoy access log for every listener of kgateway-http (added 2026-12-05).
+#
+# Without it the proxy logged no requests at all, so CrowdSec - whose only acquisition is this
+# pod's container log - had nothing to detect on (known-issues 2026-12-03). The line format is
+# nginx "combined" on purpose: CrowdSec's stock crowdsecurity/nginx parser and the http
+# scenarios read it unchanged (agent acquisition `program: nginx`).
+#
+# Public traffic arrives through cloudflared, so the TCP peer is a cloudflared pod; the real
+# client is CF-Connecting-IP. Requests without it (LAN, Omni proxy) log the downstream address.
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: ListenerPolicy
+metadata:
+  name: kgateway-http-access-log
+  namespace: kgateway-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: kgateway-http
+  default:
+    httpSettings:
+      accessLog:
+        - fileSink:
+            path: /dev/stdout
+            stringFormat: |
+              %REQ(CF-CONNECTING-IP)% - - [%START_TIME(%d/%b/%Y:%H:%M:%S %z)%] "%REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL%" %RESPONSE_CODE% %BYTES_SENT% "%REQ(REFERER)%" "%REQ(USER-AGENT)%"
+          filter:
+            celFilter:
+              match: "'cf-connecting-ip' in request.headers"
+        - fileSink:
+            path: /dev/stdout
+            stringFormat: |
+              %DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT% - - [%START_TIME(%d/%b/%Y:%H:%M:%S %z)%] "%REQ(:METHOD)% %REQ(X-ENVOY-ORIGINAL-PATH?:PATH)% %PROTOCOL%" %RESPONSE_CODE% %BYTES_SENT% "%REQ(REFERER)%" "%REQ(USER-AGENT)%"
+          filter:
+            celFilter:
+              match: "!('cf-connecting-ip' in request.headers)"

@@ -4,5 +4,6 @@ resources:
   - ../../../../base/cluster/kgateway/
   - kgateway-http.yaml
   - kgateway-pdb.yaml
+  - kgateway-access-log.yaml
 generators:
   - ../../../../../helm/overlays/scots-lab/cluster/kgateway/
