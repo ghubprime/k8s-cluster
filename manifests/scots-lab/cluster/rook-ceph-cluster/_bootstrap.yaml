@@ -395,6 +395,9 @@ spec:
       omni-kube-service-exposer.sidero.dev/label: Ceph Dashboard
       omni-kube-service-exposer.sidero.dev/port: "7001"
       omni-kube-service-exposer.sidero.dev/prefix: cephdash
+  cephConfig:
+    osd:
+      bluestore_slow_ops_warn_threshold: "5"
   cephVersion:
     allowUnsupported: false
     image: quay.io/ceph/ceph:v20.2.5-20261028
