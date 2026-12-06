@@ -34573,14 +34573,6 @@ data:
     jqPathExpressions:
       - '.spec.listeners[]?.tls?.certificateRefs[]?.group'
       - '.spec.listeners[]?.tls?.certificateRefs[]?.kind'
-  resource.customizations.ignoreDifferences.gateway.networking.k8s.io_HTTPRoute: |
-    jqPathExpressions:
-      - '.spec.parentRefs[]?.group'
-      - '.spec.parentRefs[]?.kind'
-      - '.spec.rules[]?.backendRefs[]?.weight'
-      - '.spec.rules[]?.backendRefs[]?.group'
-      - '.spec.rules[]?.backendRefs[]?.kind'
-      - '.spec.rules[]?.matches'
   resource.customizations.ignoreResourceUpdates.ConfigMap: |
     jqPathExpressions:
       # Ignore the cluster-autoscaler status
@@ -35408,7 +35400,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: b562a7d998f954ba159d74a1d92a0feffef718eadfdddd7cec58ddcb0519abf2
+        checksum/cm: e6564b8f109198a77be632902e460c64d88a9f84da5a3c853050f574ac3c0529
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: repo-server
@@ -35885,7 +35877,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: b562a7d998f954ba159d74a1d92a0feffef718eadfdddd7cec58ddcb0519abf2
+        checksum/cm: e6564b8f109198a77be632902e460c64d88a9f84da5a3c853050f574ac3c0529
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: server
@@ -36400,7 +36392,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: b562a7d998f954ba159d74a1d92a0feffef718eadfdddd7cec58ddcb0519abf2
+        checksum/cm: e6564b8f109198a77be632902e460c64d88a9f84da5a3c853050f574ac3c0529
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: application-controller
@@ -36944,12 +36936,17 @@ spec:
   hostnames:
   - argocd.srbii.com
   parentRefs:
-  - name: kgateway-http
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: kgateway-http
     namespace: kgateway-system
   rules:
   - backendRefs:
-    - name: argo-cd-argocd-server
+    - group: ""
+      kind: Service
+      name: argo-cd-argocd-server
       port: 80
+      weight: 1
     matches:
     - path:
         type: PathPrefix
