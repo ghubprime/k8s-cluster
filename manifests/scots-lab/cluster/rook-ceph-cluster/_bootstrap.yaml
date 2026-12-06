@@ -394,6 +394,11 @@ spec:
     mds: allow rw fsname=ceph-filesystem path=/volumes/laptop
     mon: allow r fsname=ceph-filesystem
     osd: allow rw tag cephfs data=ceph-filesystem
+  security:
+    cephx:
+      keyGeneration: 2
+      keyRotationPolicy: KeyGeneration
+      keyType: aes
 ---
 apiVersion: ceph.rook.io/v1
 kind: CephCluster
