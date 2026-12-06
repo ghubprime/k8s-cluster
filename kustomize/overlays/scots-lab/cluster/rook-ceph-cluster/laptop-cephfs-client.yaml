@@ -29,6 +29,16 @@ metadata:
   name: laptop
   namespace: rook-ceph
 spec:
+  # AES, not the Tentacle default AES256K: the laptop runs Ceph for Windows (Squid) 19.1, and
+  # pre-Tentacle clients cannot use an AES256K key (Rook created it as type 2 / 32-byte secret).
+  # keyType alone never rotates an existing key - the policy plus a generation bump does.
+  # Same trade-off as the CSI keys (AUTH_INSECURE_CLIENT_KEY_TYPE, muted in values-scots-lab.yaml);
+  # acceptable for a client jailed to one directory. Move to aes256k once a Tentacle Windows build exists.
+  security:
+    cephx:
+      keyType: aes
+      keyRotationPolicy: KeyGeneration
+      keyGeneration: 2
   caps:
     mon: "allow r fsname=ceph-filesystem"
     mds: "allow rw fsname=ceph-filesystem path=/volumes/laptop"
