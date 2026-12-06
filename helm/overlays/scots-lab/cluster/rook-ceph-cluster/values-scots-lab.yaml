@@ -38,6 +38,13 @@ cephClusterSpec:
         policy: mute
       AUTH_INSECURE_KEYS_CREATABLE:
         policy: mute
+  # BLUESTORE_SLOW_OP_ALERT fires on a single slow op per 24 h (upstream default threshold 1), so
+  # ~1 slow read/day on the sdc drives (osd.3/5/7) latched HEALTH_WARN permanently (2026-12-03 ->).
+  # 5 per 24 h means a trend, not one event. Deliberately not muted: it is the only sdc signal.
+  # Applied by Rook as `ceph config set osd ...` (runtime option, no OSD restart).
+  cephConfig:
+    osd:
+      bluestore_slow_ops_warn_threshold: "5"
   # Re-enabled after nuclear reset stabilization. Only set to true during emergency recovery.
   skipUpgradeChecks: false
   # Enable PodDisruptionBudgets for MON, OSD, RGW, MDS daemons.
