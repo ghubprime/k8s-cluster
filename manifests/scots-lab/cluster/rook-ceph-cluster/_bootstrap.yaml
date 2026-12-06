@@ -385,6 +385,17 @@ spec:
     size: 3
 ---
 apiVersion: ceph.rook.io/v1
+kind: CephClient
+metadata:
+  name: laptop
+  namespace: rook-ceph
+spec:
+  caps:
+    mds: allow rw fsname=ceph-filesystem path=/volumes/laptop
+    mon: allow r fsname=ceph-filesystem
+    osd: allow rw tag cephfs data=ceph-filesystem
+---
+apiVersion: ceph.rook.io/v1
 kind: CephCluster
 metadata:
   name: rook-ceph
@@ -608,6 +619,15 @@ spec:
   name: csi
   pinning:
     distributed: 1
+---
+apiVersion: ceph.rook.io/v1
+kind: CephFilesystemSubVolumeGroup
+metadata:
+  name: laptop
+  namespace: rook-ceph
+spec:
+  filesystemName: ceph-filesystem
+  quota: 4Ti
 ---
 apiVersion: ceph.rook.io/v1
 kind: CephObjectStore
