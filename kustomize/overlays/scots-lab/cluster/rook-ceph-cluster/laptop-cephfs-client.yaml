@@ -16,10 +16,12 @@ metadata:
   namespace: rook-ceph
 spec:
   filesystemName: ceph-filesystem
-  # Cap at 4Ti. Every pool shares the same 6 HDDs, and the real ceiling is ~12 TiB of logical
-  # data: past that, one dead HDD cannot backfill onto its same-host partner (failureDomain host,
-  # 3 hosts, backfillfull 0.90). Raise deliberately, not by accident.
-  quota: 4Ti
+  # Cap at 9Ti (raised from 4Ti 2026-12-08 for an ~8 TB NAS migration). Every pool shares the same
+  # 6 HDDs, and the real ceiling is ~12.5 TiB of logical data: past that, one dead HDD cannot backfill
+  # onto its same-host partner (failureDomain host, 3 hosts, 14.67 TiB OSDs, nearfull 0.85).
+  # Budget at raise time: 1.7 TiB per node already used + 9 TiB here = 10.7 TiB, ~73% of one OSD.
+  # 10Ti would put a post-failure partner at ~80%. Raise deliberately, not by accident.
+  quota: 9Ti
 ---
 # The same caps `ceph fs authorize ceph-filesystem client.laptop /volumes/laptop rw` would grant,
 # but declared, so Rook keeps reconciling them.
