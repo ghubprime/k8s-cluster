@@ -632,7 +632,7 @@ metadata:
   namespace: rook-ceph
 spec:
   filesystemName: ceph-filesystem
-  quota: 4Ti
+  quota: 9Ti
 ---
 apiVersion: ceph.rook.io/v1
 kind: CephObjectStore
