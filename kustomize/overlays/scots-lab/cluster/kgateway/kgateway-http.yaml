@@ -21,6 +21,12 @@ metadata:
   namespace: kgateway-system
 spec:
   gatewayClassName: kgateway
+  # Replicas, hostname spread and the proxy PDB - see kgateway-http-params.yaml.
+  infrastructure:
+    parametersRef:
+      group: gateway.kgateway.dev
+      kind: GatewayParameters
+      name: kgateway-http
   listeners:
   - protocol: HTTP
     port: 80

@@ -3,7 +3,11 @@ kind: Kustomization
 resources:
   - ../../../../base/cluster/kgateway/
   - kgateway-http.yaml
-  - kgateway-pdb.yaml
+  - kgateway-http-params.yaml
+  # kgateway-pdb.yaml removed 2026-12-08: minAvailable 1 on the single-replica controller allowed
+  # 0 disruptions and blocked every drain of its node. The controller only programs Envoy over
+  # xDS; the proxies keep serving their last config while it restarts, so it needs no PDB. The
+  # proxy PDB (the one that matters for traffic) is now generated from kgateway-http-params.yaml.
   - kgateway-access-log.yaml
 generators:
   - ../../../../../helm/overlays/scots-lab/cluster/kgateway/
