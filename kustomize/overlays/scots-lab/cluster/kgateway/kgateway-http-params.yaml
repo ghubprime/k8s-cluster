@@ -1,0 +1,37 @@
+# Proxy shape for Gateway kgateway-http (added 2026-12-08).
+#
+# kgateway-http is the only Envoy proxy and sits behind the 192.168.8.50 LoadBalancer, so every
+# app URL depends on it. Until now it ran on the controller's built-in defaults: 1 replica, no
+# spread, no PDB - one node loss or one drain took every app offline (known-issues 2026-12-08,
+# infra-map SPOF). The controller renders the Deployment, Service and PDB from this object at
+# runtime; none of them are in git, which is why the knob lives here and not in a patch.
+#
+# Hard spread (DoNotSchedule) is deliberate: 3 nodes, 2 replicas, so a hostname skew of 1 always
+# has a free node, including while one node is drained. matchLabelKeys pod-template-hash makes
+# each ReplicaSet spread on its own, so the surge pod of a rollout is not counted against the old
+# ones. The Service is externalTrafficPolicy: Cluster, so the L2 lease holder need not host a
+# replica, and CrowdSec's acquisition (podName kgateway-http-*) runs on every node as a
+# DaemonSet, so both replicas' access logs are read.
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: GatewayParameters
+metadata:
+  name: kgateway-http
+  namespace: kgateway-system
+spec:
+  kube:
+    deployment:
+      replicas: 2
+    podTemplate:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: kgateway-http
+          matchLabelKeys:
+            - pod-template-hash
+    # Selector is filled in by the controller to target the proxy Deployment.
+    podDisruptionBudget:
+      spec:
+        minAvailable: 1
