@@ -108,6 +108,14 @@ argocdApplications:
     appCategory: infra
     syncWave: "-1"
     description: Cluster-wide PriorityClasses for workload eviction tiering
+  desk-readonly:
+    disableAutomated: false
+    disable: false
+    name: desk-readonly
+    namespace: kube-system
+    appCategory: infra
+    syncWave: "1"
+    description: Read-only RBAC for the desk assistant's Omni service-account kubeconfig
   health-check:
     disableAutomated: false
     disable: false
