@@ -1,0 +1,30 @@
+# Lets the desk's weekly watchdog query Prometheus history (idle workloads, requests vs p95 usage,
+# Ceph full-by trend) through the API server's service proxy. Read-only by construction: RBAC `get`
+# maps to HTTP GET only, Prometheus queries are GETs, and its admin/lifecycle endpoints need POST/PUT.
+# resourceNames pins it to the one service; the proxy authorizes the name as "<service>:<port>".
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: desk-readonly-prometheus-query
+  namespace: kube-prometheus-system
+rules:
+  - apiGroups: [""]
+    resources: ["services/proxy"]
+    resourceNames:
+      - "kube-prometheus-stack-prometheus:9090"
+      - "kube-prometheus-stack-prometheus"
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: desk-readonly-prometheus-query
+  namespace: kube-prometheus-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: desk-readonly-prometheus-query
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: desk-readonly
