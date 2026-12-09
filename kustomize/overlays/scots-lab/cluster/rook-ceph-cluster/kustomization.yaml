@@ -7,6 +7,7 @@ resources:
   - prometheus.yaml
   - prometheus-service.yaml
   - laptop-cephfs-client.yaml
+  - archive-cephfs.yaml
 helmCharts:
   - name: rook-ceph-cluster
     repo: https://charts.rook.io/release

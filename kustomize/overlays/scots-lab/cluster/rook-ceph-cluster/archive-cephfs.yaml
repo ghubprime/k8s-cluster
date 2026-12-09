@@ -1,0 +1,61 @@
+# NAS archive (gaming videos + personal photos, ~8 TB), migrated off the Asustor NAS 2026-12.
+# Ceph is the source of truth; the NAS becomes its nightly rsync backup target.
+#
+#   /volumes/archive  <- written by the nas-sync namespace (homelab-apps) as a static CephFS PV
+#                     <- mounted by the desktop and laptop via ceph-dokan:
+#                        ceph-dokan.exe --id desktop --root-path /volumes/archive -l y
+#
+# NOT backed up to R2, on purpose. The nas-sync namespace is excluded from every Velero schedule
+# (k8s-cluster/helm/overlays/scots-lab/apps/velero/values-scots-lab.yaml); 8 TB through kopia to R2
+# and on to GDrive is neither affordable nor wanted. The backup tier for this data is the NAS.
+# See Knowledge/nas-archive-migration.md.
+---
+apiVersion: ceph.rook.io/v1
+kind: CephFilesystemSubVolumeGroup
+metadata:
+  name: archive
+  namespace: rook-ceph
+spec:
+  filesystemName: ceph-filesystem
+  # Capacity budget. Every pool shares the same 6 HDDs, and the real ceiling is ~12.5 TiB of logical
+  # data: past that, one dead HDD cannot backfill onto its same-host partner (failureDomain host,
+  # 3 hosts, 2x 14.67 TiB OSDs each, nearfull 0.85).
+  #   1.7 TiB already used per node + 9Ti here + 1Ti laptop = 11.7 TiB, ~80% of one OSD after a failure.
+  # Both groups full is the worst case, not the plan. Raise deliberately, not by accident.
+  quota: 9Ti
+---
+# Used by the nas-sync namespace through a static CephFS PV (kernel mounter on the Talos nodes).
+# rw during the migration; drop mds to `allow r` once the NAS->Ceph copy is cut over and the
+# direction flips to Ceph->NAS.
+apiVersion: ceph.rook.io/v1
+kind: CephClient
+metadata:
+  name: archive-sync
+  namespace: rook-ceph
+spec:
+  # AES, not the Tentacle default AES256K: the Talos 6.x kernel CephFS client cannot use AES256K keys.
+  # Same trade-off as the CSI keys (AUTH_INSECURE_CLIENT_KEY_TYPE, muted in values-scots-lab.yaml).
+  security:
+    cephx:
+      keyType: aes
+  caps:
+    mon: "allow r fsname=ceph-filesystem"
+    mds: "allow rw fsname=ceph-filesystem path=/volumes/archive"
+    osd: "allow rw tag cephfs data=ceph-filesystem"
+---
+# Desktop (Ceph for Windows / ceph-dokan, Squid 19.1), wired to the GL.iNet. Own key so it can be
+# revoked without touching the laptop. LAN only, same as client.laptop.
+apiVersion: ceph.rook.io/v1
+kind: CephClient
+metadata:
+  name: desktop
+  namespace: rook-ceph
+spec:
+  # AES: pre-Tentacle clients cannot use an AES256K key. See laptop-cephfs-client.yaml.
+  security:
+    cephx:
+      keyType: aes
+  caps:
+    mon: "allow r fsname=ceph-filesystem"
+    mds: "allow rw fsname=ceph-filesystem path=/volumes/archive"
+    osd: "allow rw tag cephfs data=ceph-filesystem"

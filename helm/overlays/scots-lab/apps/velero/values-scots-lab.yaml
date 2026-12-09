@@ -82,6 +82,11 @@ schedules:
       ttl: "720h"
       includedNamespaces:
         - '*'
+      # nas-sync mounts the ~8 TB NAS archive (static CephFS PV + NFS PV). It must never reach a
+      # backup: here it would take a CephFS snapshot of the whole archive 4x a day and pin every
+      # deleted byte for 30 days. The NAS is that data's backup tier. See Knowledge/nas-archive-migration.md.
+      excludedNamespaces:
+        - nas-sync
       snapshotVolumes: true
   # Tier 2: Heavy — Full filesystem-level volume backup (byte-for-byte PVC copy)
   # Runs every 48 hours — the "restore everything" safety net for full data recovery
@@ -134,6 +139,9 @@ schedules:
         - kube-prometheus-system
         - loki
         - rook-ceph
+        # ~8 TB NAS archive. defaultVolumesToFsBackup would push every byte through kopia to R2 and
+        # on to GDrive. Ceph data is deliberately not backed up to R2; the NAS is its backup tier.
+        - nas-sync
       defaultVolumesToFsBackup: true
       # false, because the CSI half of this tier was pure waste.
       #

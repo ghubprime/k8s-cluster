@@ -473,4 +473,13 @@ argocdApplications:
     appCategory: apps
     syncWave: "3"
     description: Google Drive backup replication via rclone (R2 mirror + PVC snapshots)
+  nas-sync:
+    repoURL: https://github.com/ghubprime/homelab-apps.git
+    disableAutomated: false
+    disable: false
+    name: nas-sync
+    namespace: nas-sync
+    appCategory: apps
+    syncWave: "3"
+    description: NAS archive <-> CephFS /volumes/archive rsync (Velero-excluded by design)
 
