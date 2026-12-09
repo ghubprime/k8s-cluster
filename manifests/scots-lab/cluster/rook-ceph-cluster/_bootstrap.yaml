@@ -387,11 +387,40 @@ spec:
 apiVersion: ceph.rook.io/v1
 kind: CephClient
 metadata:
+  name: archive-sync
+  namespace: rook-ceph
+spec:
+  caps:
+    mds: allow rw fsname=ceph-filesystem path=/volumes/archive
+    mon: allow r fsname=ceph-filesystem
+    osd: allow rw tag cephfs data=ceph-filesystem
+  security:
+    cephx:
+      keyType: aes
+---
+apiVersion: ceph.rook.io/v1
+kind: CephClient
+metadata:
+  name: desktop
+  namespace: rook-ceph
+spec:
+  caps:
+    mds: allow rw fsname=ceph-filesystem path=/volumes/archive
+    mon: allow r fsname=ceph-filesystem
+    osd: allow rw tag cephfs data=ceph-filesystem
+  security:
+    cephx:
+      keyType: aes
+---
+apiVersion: ceph.rook.io/v1
+kind: CephClient
+metadata:
   name: laptop
   namespace: rook-ceph
 spec:
   caps:
-    mds: allow rw fsname=ceph-filesystem path=/volumes/laptop
+    mds: allow rw fsname=ceph-filesystem path=/volumes/laptop, allow rw fsname=ceph-filesystem
+      path=/volumes/archive
     mon: allow r fsname=ceph-filesystem
     osd: allow rw tag cephfs data=ceph-filesystem
   security:
@@ -617,6 +646,15 @@ spec:
 apiVersion: ceph.rook.io/v1
 kind: CephFilesystemSubVolumeGroup
 metadata:
+  name: archive
+  namespace: rook-ceph
+spec:
+  filesystemName: ceph-filesystem
+  quota: 9Ti
+---
+apiVersion: ceph.rook.io/v1
+kind: CephFilesystemSubVolumeGroup
+metadata:
   name: ceph-filesystem-csi
   namespace: rook-ceph
 spec:
@@ -632,7 +670,7 @@ metadata:
   namespace: rook-ceph
 spec:
   filesystemName: ceph-filesystem
-  quota: 9Ti
+  quota: 1Ti
 ---
 apiVersion: ceph.rook.io/v1
 kind: CephObjectStore

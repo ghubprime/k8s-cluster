@@ -3946,6 +3946,8 @@ metadata:
 spec:
   schedule: 0 0,6,12,18 * * *
   template:
+    excludedNamespaces:
+    - nas-sync
     includedNamespaces:
     - '*'
     snapshotVolumes: true
@@ -3996,6 +3998,7 @@ spec:
     - kube-prometheus-system
     - loki
     - rook-ceph
+    - nas-sync
     includedNamespaces:
     - '*'
     resourcePolicy:
