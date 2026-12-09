@@ -108,6 +108,14 @@ argocdApplications:
     appCategory: infra
     syncWave: "-1"
     description: Cluster-wide PriorityClasses for workload eviction tiering
+  break-glass:
+    disableAutomated: false
+    disable: false
+    name: break-glass
+    namespace: kube-system
+    appCategory: infra
+    syncWave: "1"
+    description: Break-glass ServiceAccount for LAN kubectl without Omni (Knowledge/break-glass-local-admin.md)
   desk-readonly:
     disableAutomated: false
     disable: false

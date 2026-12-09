@@ -1,0 +1,37 @@
+# Break-glass local admin path: kubectl straight to a node's kube-apiserver (:6443), with no Omni,
+# Entra ID or internet in the path. Runbook: Knowledge/break-glass-local-admin.md (workspace root).
+#
+# The token is filled in by the token controller and leaves the cluster only into
+# cluster-auth/kubeconfig-local.yaml on the admin desktop (git-excluded). Nothing secret is in this file.
+# Rotate: delete Secret break-glass-token; Argo CD recreates it and the controller issues a new token.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: break-glass
+  namespace: kube-system
+---
+# Long-lived on purpose: a break-glass credential that expires is found expired during the outage.
+# infra-map.py proves it works on every run (management.lan_kubeconfig), so a dead token shows as drift.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: break-glass-token
+  namespace: kube-system
+  annotations:
+    kubernetes.io/service-account.name: break-glass
+type: kubernetes.io/service-account-token
+---
+# cluster-admin because the offline shutdown needs pods/exec into the Ceph toolbox, scaling in every
+# namespace and scaling Argo CD itself; a narrower role fails on the one verb it missed.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: break-glass-cluster-admin
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: break-glass
+    namespace: kube-system
