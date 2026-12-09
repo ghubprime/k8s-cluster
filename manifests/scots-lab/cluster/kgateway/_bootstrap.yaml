@@ -391,17 +391,6 @@ spec:
           periodSeconds: 1
       serviceAccountName: kgateway
 ---
-apiVersion: policy/v1
-kind: PodDisruptionBudget
-metadata:
-  name: kgateway-pdb
-  namespace: kgateway-system
-spec:
-  minAvailable: 1
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: kgateway
----
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -416,6 +405,29 @@ spec:
     kind: ClusterIssuer
     name: scots-lab-ca-issuer
   secretName: scots-lab-wildcard-tls
+---
+apiVersion: gateway.kgateway.dev/v1alpha1
+kind: GatewayParameters
+metadata:
+  name: kgateway-http
+  namespace: kgateway-system
+spec:
+  kube:
+    deployment:
+      replicas: 2
+    podDisruptionBudget:
+      spec:
+        minAvailable: 1
+    podTemplate:
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            gateway.networking.k8s.io/gateway-name: kgateway-http
+        matchLabelKeys:
+        - pod-template-hash
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
 ---
 apiVersion: gateway.kgateway.dev/v1alpha1
 kind: ListenerPolicy
@@ -452,6 +464,11 @@ metadata:
   namespace: kgateway-system
 spec:
   gatewayClassName: kgateway
+  infrastructure:
+    parametersRef:
+      group: gateway.kgateway.dev
+      kind: GatewayParameters
+      name: kgateway-http
   listeners:
   - allowedRoutes:
       namespaces:
