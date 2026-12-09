@@ -1,0 +1,58 @@
+# Descheduler values for scots-lab (chart 0.36.0, matches K8s 1.36).
+#
+# Deliberately narrow. The chart's default policy runs LowNodeUtilization, TooManyRestarts and
+# five more plugins cluster-wide, which would evict Ceph, databases and anything else at will.
+# Here the ONLY candidates are CoreDNS pods, and the ONLY plugin is RemoveDuplicates:
+#   - DefaultEvictor.labelSelector k8s-app=kube-dns: no other pod can ever be evicted.
+#   - SystemCriticalPods protection disabled: CoreDNS is system-cluster-critical, which the
+#     evictor otherwise refuses. Safe only because of the label selector above.
+#   - PodsWithoutPDB protection enabled: evict only through the coredns PDB (coredns-pdb.yaml),
+#     so the eviction API refuses while the other replica is not Ready.
+#   - nodeFit + minReplicas 2 + minPodAge: never evict a pod that cannot land elsewhere, a
+#     scaled-down Deployment, or a pod from a rollout still settling.
+#   - maxNoOfPodsToEvictTotal 1: at most one CoreDNS pod per run.
+# To widen scope later, add namespaces/labels here on purpose; do not fall back to the defaults.
+
+kind: CronJob
+schedule: "*/15 * * * *"
+startingDeadlineSeconds: 300
+successfulJobsHistoryLimit: 1
+failedJobsHistoryLimit: 3
+ttlSecondsAfterFinished: 3600
+activeDeadlineSeconds: 300
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+deschedulerPolicy:
+  maxNoOfPodsToEvictTotal: 1
+  profiles:
+    - name: coredns-spread
+      pluginConfig:
+        - name: DefaultEvictor
+          args:
+            labelSelector:
+              matchLabels:
+                k8s-app: kube-dns
+            podProtections:
+              defaultDisabled:
+                - "SystemCriticalPods"
+              extraEnabled:
+                - "PodsWithPVC"
+                - "PodsWithoutPDB"
+            nodeFit: true
+            minReplicas: 2
+            minPodAge: 10m
+        - name: RemoveDuplicates
+          args:
+            namespaces:
+              include:
+                - kube-system
+      plugins:
+        balance:
+          enabled:
+            - RemoveDuplicates
