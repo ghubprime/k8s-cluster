@@ -1,0 +1,18 @@
+# Descheduler, scoped to one job: keep the two Talos-managed CoreDNS replicas on different nodes
+# (added 2026-12-09, infra-map SPOF #9). CoreDNS is rendered by Talos, not by this repo, and only
+# carries a *preferred* hostname anti-affinity, so a drain can co-locate both replicas and nothing
+# moves them back. See Knowledge/coredns-spread-and-alerting-deadman.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kube-system
+resources:
+  - ../../../../base/infra/descheduler/
+  - coredns-pdb.yaml
+helmCharts:
+  - name: descheduler
+    repo: https://kubernetes-sigs.github.io/descheduler/
+    releaseName: descheduler
+    namespace: kube-system
+    version: 0.36.0
+    includeCRDs: true
+    valuesFile: ../../../../../helm/overlays/scots-lab/infra/descheduler/values-scots-lab.yaml

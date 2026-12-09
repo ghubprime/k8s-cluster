@@ -1,0 +1,16 @@
+# PDB for the Talos-managed CoreDNS Deployment (Talos ships none). ArgoCD owns only this object;
+# Talos owns the Deployment, so the two never fight over a field.
+#
+# With 2 replicas this allows 1 disruption: a drain of a node holding both evicts one, waits for
+# its replacement to be Ready elsewhere, then evicts the second, so cluster DNS never goes dark.
+# The descheduler in this app also requires it (DefaultEvictor PodsWithoutPDB protection).
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: coredns
+  namespace: kube-system
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      k8s-app: kube-dns

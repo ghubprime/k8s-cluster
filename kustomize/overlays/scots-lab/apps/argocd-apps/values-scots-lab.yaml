@@ -132,6 +132,14 @@ argocdApplications:
     appCategory: infra
     syncWave: "1"
     description: Kubernetes Metrics API for kubectl top and HPA autoscaling
+  descheduler:
+    disableAutomated: false
+    disable: false
+    name: descheduler
+    namespace: kube-system
+    appCategory: infra
+    syncWave: "1"
+    description: CoreDNS PDB and a descheduler scoped to re-spreading the Talos-managed CoreDNS replicas
   gateway-api-crds:
     disableAutomated: false
     disable: false
