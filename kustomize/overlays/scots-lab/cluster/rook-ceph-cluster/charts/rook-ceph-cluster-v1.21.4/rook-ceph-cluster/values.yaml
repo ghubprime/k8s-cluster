@@ -93,6 +93,20 @@ monitoring:
   # interval: 10s
   # Scrape timeout for prometheus, in seconds. Must not be greater than the interval.
   # scrapeTimeoutSeconds: 5
+  # Relabel the targets of the mgr and exporter ServiceMonitors. Rules are applied after Rook's own,
+  # so they can override the `cluster` label. When relabeling `cluster`, keep the value unique per
+  # CephCluster if several CephClusters share a Prometheus or its alert rules, for example by
+  # including the namespace, because Rook's alert rules use `cluster` to tell CephClusters apart.
+  # relabelings:
+  #   - targetLabel: cluster
+  #     replacement: site-a
+  # Relabel the scraped samples of the mgr and exporter ServiceMonitors.
+  # metricRelabelings:
+  #   - action: drop
+  #     sourceLabels: [__name__]
+  #     regex: "ceph_rbd_.*"
+  # Scrape class to use, which must be defined on the Prometheus resource.
+  # scrapeClass: rook
   # Enable native HTTPS on the Ceph mgr prometheus endpoint (Ceph v20.2+).
   # Rook mounts the TLS Secret and configures the prometheus module; it does not create certificates.
   # metricsTLS:
@@ -210,7 +224,7 @@ cephClusterSpec:
     # type is kubernetes.io/tls and the private key is RSA. If not set, a self-signed certificate is created.
     # sslCertificateRef: rook-ceph-dashboard-tls
 
-  # Network configuration, see: https://github.com/rook/rook/blob/master/Documentation/CRDs/Cluster/ceph-cluster-crd.md#network-configuration-settings
+  # Network configuration, see: https://github.com/rook/rook/blob/v1.21.4/Documentation/CRDs/Cluster/ceph-cluster-crd.md#network-configuration-settings
   network:
     connections:
       # Whether to encrypt the data in transit across the wire to prevent eavesdropping the data on the network.
@@ -261,7 +275,7 @@ cephClusterSpec:
     periodicity: daily # one of: hourly, daily, weekly, monthly
     maxLogSize: 500M # SUFFIX may be 'M' or 'G'. Must be at least 1M.
 
-  # automate [data cleanup process](https://github.com/rook/rook/blob/master/Documentation/Storage-Configuration/ceph-teardown.md#delete-the-data-on-hosts) in cluster destruction.
+  # automate [data cleanup process](https://github.com/rook/rook/blob/v1.21.4/Documentation/Storage-Configuration/ceph-teardown.md#delete-the-data-on-hosts) in cluster destruction.
   cleanupPolicy:
     # Since cluster cleanup is destructive to data, confirmation is required.
     # To destroy all Rook data on hosts during uninstall, confirmation must be set to "yes-really-destroy-data".
@@ -441,7 +455,7 @@ cephClusterSpec:
   # The section for configuring management of daemon disruptions during upgrade or fencing.
   disruptionManagement:
     # If true, the operator will create and manage PodDisruptionBudgets for OSD, Mon, RGW, and MDS daemons. OSD PDBs are managed dynamically
-    # via the strategy outlined in the [design](https://github.com/rook/rook/blob/master/design/ceph/ceph-managed-disruptionbudgets.md). The operator will
+    # via the strategy outlined in the [design](https://github.com/rook/rook/blob/v1.21.4/design/ceph/ceph-managed-disruptionbudgets.md). The operator will
     # block eviction of OSDs by default and unblock them safely when drains are detected.
     managePodBudgets: true
     # A duration in minutes that determines how long an entire failureDomain like `region/zone/host` will be held in `noout` (in addition to the
@@ -515,7 +529,7 @@ route:
 # @default -- See [below](#ceph-block-pools)
 cephBlockPools:
   - name: ceph-blockpool
-    # see https://github.com/rook/rook/blob/master/Documentation/CRDs/Block-Storage/ceph-block-pool-crd.md#spec for available configuration
+    # see https://github.com/rook/rook/blob/v1.21.4/Documentation/CRDs/Block-Storage/ceph-block-pool-crd.md#spec for available configuration
     spec:
       failureDomain: host
       replicated:
@@ -539,7 +553,7 @@ cephBlockPools:
       #            - key: rook-ceph-role
       #              values:
       #                - storage-node
-      # see https://github.com/rook/rook/blob/master/Documentation/Storage-Configuration/Block-Storage-RBD/block-storage.md#provision-storage for available configuration
+      # see https://github.com/rook/rook/blob/v1.21.4/Documentation/Storage-Configuration/Block-Storage-RBD/block-storage.md#provision-storage for available configuration
       parameters:
         # (optional) mapOptions is a comma-separated list of map options.
         # For krbd options refer
@@ -588,7 +602,7 @@ cephBlockPools:
 # @default -- See [below](#ceph-file-systems)
 cephFileSystems:
   - name: ceph-filesystem
-    # see https://github.com/rook/rook/blob/master/Documentation/CRDs/Shared-Filesystem/ceph-filesystem-crd.md#filesystem-settings for available configuration
+    # see https://github.com/rook/rook/blob/v1.21.4/Documentation/CRDs/Shared-Filesystem/ceph-filesystem-crd.md#filesystem-settings for available configuration
     spec:
       metadataPool:
         replicated:
@@ -597,7 +611,7 @@ cephFileSystems:
         - failureDomain: host
           replicated:
             size: 3
-          # Optional and highly recommended, 'data0' by default, see https://github.com/rook/rook/blob/master/Documentation/CRDs/Shared-Filesystem/ceph-filesystem-crd.md#pools
+          # Optional and highly recommended, 'data0' by default, see https://github.com/rook/rook/blob/v1.21.4/Documentation/CRDs/Shared-Filesystem/ceph-filesystem-crd.md#pools
           name: data0
       metadataServer:
         activeCount: 1
@@ -621,7 +635,7 @@ cephFileSystems:
       annotations: {}
       labels: {}
       mountOptions: []
-      # see https://github.com/rook/rook/blob/master/Documentation/Storage-Configuration/Shared-Filesystem-CephFS/filesystem-storage.md#provision-storage for available configuration
+      # see https://github.com/rook/rook/blob/v1.21.4/Documentation/Storage-Configuration/Shared-Filesystem-CephFS/filesystem-storage.md#provision-storage for available configuration
       parameters:
         # The secrets contain Ceph admin credentials.
         csi.storage.k8s.io/provisioner-secret-name: rook-csi-cephfs-provisioner
@@ -665,7 +679,7 @@ cephBlockPoolsVolumeSnapshotClass:
 # @default -- See [below](#ceph-object-stores)
 cephObjectStores:
   - name: ceph-objectstore
-    # see https://github.com/rook/rook/blob/master/Documentation/CRDs/Object-Storage/ceph-object-store-crd.md#object-store-settings for available configuration
+    # see https://github.com/rook/rook/blob/v1.21.4/Documentation/CRDs/Object-Storage/ceph-object-store-crd.md#object-store-settings for available configuration
     spec:
       metadataPool:
         failureDomain: host
@@ -705,7 +719,7 @@ cephObjectStores:
       volumeBindingMode: "Immediate"
       annotations: {}
       labels: {}
-      # see https://github.com/rook/rook/blob/master/Documentation/Storage-Configuration/Object-Storage-RGW/ceph-object-bucket-claim.md#storageclass for available configuration
+      # see https://github.com/rook/rook/blob/v1.21.4/Documentation/Storage-Configuration/Object-Storage-RGW/ceph-object-bucket-claim.md#storageclass for available configuration
       parameters:
         # note: objectStoreNamespace and objectStoreName are configured by the chart
         region: us-east-1
@@ -750,7 +764,7 @@ cephObjectStores:
 #    # spec is only required to pull a realm from another cluster; omit it to create a new realm
 #    # spec:
 #    #   pull:
-#    #     endpoint: http://<master-zone-endpoint>
+#    #     endpoint: http://<v1.21.4-zone-endpoint>
 #cephObjectZoneGroups:
 #  - name: zonegroup-a
 #    spec:
