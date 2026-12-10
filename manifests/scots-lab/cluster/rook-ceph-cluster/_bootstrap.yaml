@@ -391,9 +391,9 @@ metadata:
   namespace: rook-ceph
 spec:
   caps:
-    mds: allow rw fsname=ceph-filesystem path=/volumes/archive
+    mds: allow r fsname=ceph-filesystem path=/volumes/archive
     mon: allow r fsname=ceph-filesystem
-    osd: allow rw tag cephfs data=ceph-filesystem
+    osd: allow r tag cephfs data=ceph-filesystem
   security:
     cephx:
       keyType: aes

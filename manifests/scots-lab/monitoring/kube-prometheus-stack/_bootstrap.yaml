@@ -85278,6 +85278,64 @@ spec:
         severity: critical
 ---
 apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    app: kube-prometheus-stack
+    release: kube-prometheus-stack
+  name: scots-lab-nas-backup
+  namespace: kube-prometheus-system
+spec:
+  groups:
+  - name: scots-lab.nas-backup
+    rules:
+    - alert: NasArchiveBackupStale
+      annotations:
+        description: The last successful nas-sync/nas-backup run was {{ $value | humanizeDuration
+          }} ago. Changes on CephFS /volumes/archive since then exist on Ceph only.
+          Check `kubectl -n nas-sync get jobs` and the last pod's log. See Knowledge/nas-archive-migration.md.
+        summary: NAS archive backup has not succeeded for over 26 hours
+      expr: time() - kube_cronjob_status_last_successful_time{namespace="nas-sync",
+        cronjob="nas-backup"} > 26 * 3600
+      for: 15m
+      labels:
+        severity: critical
+    - alert: NasArchiveBackupNeverSucceeded
+      annotations:
+        description: kube-state-metrics has no last-successful-time for nas-sync/nas-backup.
+          Either the CronJob has never completed, it was deleted, or kube-state-metrics
+          is not being scraped. Until this clears, NasArchiveBackupStale cannot fire.
+        summary: No successful NAS archive backup on record
+      expr: absent(kube_cronjob_status_last_successful_time{namespace="nas-sync",
+        cronjob="nas-backup"})
+      for: 26h
+      labels:
+        severity: critical
+    - alert: NasArchiveBackupFailed
+      annotations:
+        description: 'A nas-sync/nas-backup run failed after the last success. If
+          the log says CIRCUIT BREAKER, the run found more deletions/overwrites than
+          MAX_CHANGES and wrote nothing: confirm the change on Ceph was intended before
+          overriding (runbook: Knowledge/nas-archive-migration.md). Otherwise read
+          the pod log for the rsync error.'
+        summary: NAS archive backup run failed
+      expr: |
+        max by (namespace) (
+          kube_job_status_start_time{namespace="nas-sync", job_name=~"nas-backup-.*"}
+            and on (namespace, job_name)
+          (kube_job_status_failed{namespace="nas-sync", job_name=~"nas-backup-.*"} > 0)
+        )
+        >
+        (
+          max by (namespace) (kube_cronjob_status_last_successful_time{namespace="nas-sync", cronjob="nas-backup"})
+            or on (namespace)
+          (0 * max by (namespace) (kube_job_status_start_time{namespace="nas-sync", job_name=~"nas-backup-.*"}))
+        )
+      for: 15m
+      labels:
+        severity: critical
+---
+apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   labels:
