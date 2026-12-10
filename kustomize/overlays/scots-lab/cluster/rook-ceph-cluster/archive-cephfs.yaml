@@ -25,8 +25,9 @@ spec:
   quota: 9Ti
 ---
 # Used by the nas-sync namespace through a static CephFS PV (kernel mounter on the Talos nodes).
-# rw during the migration; drop mds to `allow r` once the NAS->Ceph copy is cut over and the
-# direction flips to Ceph->NAS.
+# Read-only since 2026-12-10: the migration (NAS -> Ceph, rw) is done and the nightly backup only
+# reads Ceph. A bug or bad flag in that job must never be able to modify the source of truth, so
+# the key itself cannot write; the pod mounting read-only is the second layer, not the first.
 apiVersion: ceph.rook.io/v1
 kind: CephClient
 metadata:
@@ -40,8 +41,8 @@ spec:
       keyType: aes
   caps:
     mon: "allow r fsname=ceph-filesystem"
-    mds: "allow rw fsname=ceph-filesystem path=/volumes/archive"
-    osd: "allow rw tag cephfs data=ceph-filesystem"
+    mds: "allow r fsname=ceph-filesystem path=/volumes/archive"
+    osd: "allow r tag cephfs data=ceph-filesystem"
 ---
 # Desktop (Ceph for Windows / ceph-dokan, Squid 19.1), wired to the GL.iNet. Own key so it can be
 # revoked without touching the laptop. LAN only, same as client.laptop.

@@ -1,0 +1,75 @@
+# Alerting for the nightly CephFS /volumes/archive -> Asustor NAS backup (homelab-apps,
+# apps/nas-sync/cronjob-nas-backup.yaml). That NAS copy is the ONLY backup of the ~8 TB archive:
+# it is deliberately kept out of Velero/R2. A backup that silently stops is worse than none, so
+# all three rules read kube-state-metrics (what the Job actually did), never the job's own report.
+#
+# Manual runs must be named nas-backup-* (kubectl create job nas-backup-manual-<x> --from=cronjob/nas-backup)
+# so the failure rule sees them too.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: scots-lab-nas-backup
+  namespace: kube-prometheus-system
+  labels:
+    app: kube-prometheus-stack
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: scots-lab.nas-backup
+      rules:
+        # Nightly at 09:00 UTC; a normal run takes 1-2 h. 26 h = one missed night plus slack.
+        - alert: NasArchiveBackupStale
+          expr: time() - kube_cronjob_status_last_successful_time{namespace="nas-sync", cronjob="nas-backup"} > 26 * 3600
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "NAS archive backup has not succeeded for over 26 hours"
+            description: >-
+              The last successful nas-sync/nas-backup run was {{ $value | humanizeDuration }} ago.
+              Changes on CephFS /volumes/archive since then exist on Ceph only. Check
+              `kubectl -n nas-sync get jobs` and the last pod's log. See
+              Knowledge/nas-archive-migration.md.
+
+        # Fail closed: before the first success, or if kube-state-metrics stops reporting the
+        # CronJob, the rule above has no series and would stay silent forever.
+        - alert: NasArchiveBackupNeverSucceeded
+          expr: absent(kube_cronjob_status_last_successful_time{namespace="nas-sync", cronjob="nas-backup"})
+          for: 26h
+          labels:
+            severity: critical
+          annotations:
+            summary: "No successful NAS archive backup on record"
+            description: >-
+              kube-state-metrics has no last-successful-time for nas-sync/nas-backup. Either the
+              CronJob has never completed, it was deleted, or kube-state-metrics is not being
+              scraped. Until this clears, NasArchiveBackupStale cannot fire.
+
+        # Fast path: a run failed and nothing has succeeded since. Covers the change-count circuit
+        # breaker (mass delete or overwrite on Ceph, e.g. ransomware on a mapped drive) within
+        # minutes instead of a day. Resolves on the next successful run, not on job cleanup.
+        # The `or ... 0 *` branch supplies "no success yet" as 0, so a failure before the first
+        # success still fires.
+        - alert: NasArchiveBackupFailed
+          expr: |
+            max by (namespace) (
+              kube_job_status_start_time{namespace="nas-sync", job_name=~"nas-backup-.*"}
+                and on (namespace, job_name)
+              (kube_job_status_failed{namespace="nas-sync", job_name=~"nas-backup-.*"} > 0)
+            )
+            >
+            (
+              max by (namespace) (kube_cronjob_status_last_successful_time{namespace="nas-sync", cronjob="nas-backup"})
+                or on (namespace)
+              (0 * max by (namespace) (kube_job_status_start_time{namespace="nas-sync", job_name=~"nas-backup-.*"}))
+            )
+          for: 15m
+          labels:
+            severity: critical
+          annotations:
+            summary: "NAS archive backup run failed"
+            description: >-
+              A nas-sync/nas-backup run failed after the last success. If the log says
+              CIRCUIT BREAKER, the run found more deletions/overwrites than MAX_CHANGES and wrote
+              nothing: confirm the change on Ceph was intended before overriding (runbook:
+              Knowledge/nas-archive-migration.md). Otherwise read the pod log for the rsync error.
