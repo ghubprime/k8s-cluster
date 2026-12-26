@@ -41,7 +41,9 @@ spec:
     tls:
       mode: Terminate
       certificateRefs:
-      - name: scots-lab-wildcard-tls
+      - group: ""
+        kind: Secret
+        name: scots-lab-wildcard-tls
     allowedRoutes:
       namespaces:
         from: All

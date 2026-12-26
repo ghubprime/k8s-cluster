@@ -42,15 +42,12 @@ configs:
   cm:
     url: https://argocd.srbii.com
     timeout.reconciliation: "15m"
-    # No HTTPRoute ignoreDifferences, on purpose (removed 2026-12-06). Array jqPathExpressions plus
-    # RespectIgnoreDifferences=true make Argo copy the whole array from live at sync time, so a
-    # backendRef port change reported Synced and was never applied (argoproj/argo-cd#27480 / #17694).
-    # Every HTTPRoute in git now spells out the API-server defaults (parentRefs group/kind,
-    # backendRefs group/kind/weight, matches) instead. Do not re-add an ignore here: add the field.
-    resource.customizations.ignoreDifferences.gateway.networking.k8s.io_Gateway: |
-      jqPathExpressions:
-        - '.spec.listeners[]?.tls?.certificateRefs[]?.group'
-        - '.spec.listeners[]?.tls?.certificateRefs[]?.kind'
+    # No HTTPRoute or Gateway ignoreDifferences, on purpose (HTTPRoute removed 2026-12-06,
+    # Gateway removed 2026-12-25). Array jqPathExpressions plus RespectIgnoreDifferences=true
+    # make Argo copy the whole array from live at sync time, so a backendRef or certificateRef
+    # change reported Synced and was never applied (argoproj/argo-cd#27480 / #17694).
+    # Every HTTPRoute and Gateway in git now spells out the API-server defaults (group/kind/weight,
+    # matches) instead. Do not re-add an ignore here: add the field.
     resource.customizations.ignoreDifferences.apps_StatefulSet: |
       jqPathExpressions:
         - '.spec.volumeClaimTemplates[]?.status'
