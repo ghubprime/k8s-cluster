@@ -34569,10 +34569,6 @@ data:
       - '.spec.volumeClaimTemplates[]?.spec.volumeMode'
       - '.spec.volumeClaimTemplates[]?.spec.accessModes'
       - '.spec.volumeClaimTemplates[]?.spec.resources'
-  resource.customizations.ignoreDifferences.gateway.networking.k8s.io_Gateway: |
-    jqPathExpressions:
-      - '.spec.listeners[]?.tls?.certificateRefs[]?.group'
-      - '.spec.listeners[]?.tls?.certificateRefs[]?.kind'
   resource.customizations.ignoreResourceUpdates.ConfigMap: |
     jqPathExpressions:
       # Ignore the cluster-autoscaler status
@@ -35400,7 +35396,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: e6564b8f109198a77be632902e460c64d88a9f84da5a3c853050f574ac3c0529
+        checksum/cm: e83db35d036d3080a523e2c0f22a3e3f22218f3340ca9286553d576b7c698a28
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: repo-server
@@ -35877,7 +35873,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: e6564b8f109198a77be632902e460c64d88a9f84da5a3c853050f574ac3c0529
+        checksum/cm: e83db35d036d3080a523e2c0f22a3e3f22218f3340ca9286553d576b7c698a28
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: server
@@ -36392,7 +36388,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/cm: e6564b8f109198a77be632902e460c64d88a9f84da5a3c853050f574ac3c0529
+        checksum/cm: e83db35d036d3080a523e2c0f22a3e3f22218f3340ca9286553d576b7c698a28
         checksum/cmd-params: c77a8d69662d6348a535f2b69fef57163286fea3484b31b06f41741a450e2bc5
       labels:
         app.kubernetes.io/component: application-controller

@@ -485,5 +485,7 @@ spec:
     protocol: HTTPS
     tls:
       certificateRefs:
-      - name: scots-lab-wildcard-tls
+      - group: ""
+        kind: Secret
+        name: scots-lab-wildcard-tls
       mode: Terminate
