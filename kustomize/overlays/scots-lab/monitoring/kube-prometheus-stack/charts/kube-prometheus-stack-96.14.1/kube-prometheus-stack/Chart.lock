@@ -1,0 +1,18 @@
+dependencies:
+- name: crds
+  repository: ""
+  version: 0.0.0
+- name: kube-state-metrics
+  repository: oci://ghcr.io/prometheus-community/charts
+  version: 9.2.0
+- name: prometheus-node-exporter
+  repository: oci://ghcr.io/prometheus-community/charts
+  version: 6.0.1
+- name: grafana
+  repository: oci://ghcr.io/grafana-community/helm-charts
+  version: 15.7.1
+- name: prometheus-windows-exporter
+  repository: oci://ghcr.io/prometheus-community/charts
+  version: 0.14.3
+digest: sha256:42d87ba3ee4e73765d16a16260dcf94135e08e1187deba6b31c7c825a8d20d67
+generated: "2026-12-31T03:44:45.628997874Z"
