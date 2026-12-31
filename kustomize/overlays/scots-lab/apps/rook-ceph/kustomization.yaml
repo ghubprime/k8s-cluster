@@ -17,7 +17,7 @@ helmCharts:
   # version matched to the ceph-csi-operator subchart bundled in the rook-ceph chart.
   - name: ceph-csi-drivers
     repo: https://ceph.github.io/ceph-csi-operator
-    version: 1.1.0
+    version: 1.1.2
     releaseName: ceph-csi-drivers
     namespace: rook-ceph
     valuesFile: ../../../../../helm/overlays/scots-lab/apps/rook-ceph/values-ceph-csi-drivers.yaml
